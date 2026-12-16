@@ -1,0 +1,6 @@
+{
+  "appId": "ru.agudin.natalpro",
+  "appName": "НаталПро",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
