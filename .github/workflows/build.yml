@@ -23,6 +23,14 @@ jobs:
           distribution: 'temurin'
           java-version: 17
 
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-v1
+
       - name: Install Libraries and Prepare Web Assets
         run: |
           npm install
@@ -33,10 +41,10 @@ jobs:
           cp node_modules/astronomy-engine/astronomy.browser.min.js www/astronomy.browser.min.js
           npx cap add android
 
-      - name: Configure Yandex Ads SDK and MainActivity
+      - name: Configure Repositories and Yandex Ads SDK
         run: |
-          sed -i 's/mavenCentral()/mavenCentral()\n        maven { url "https:\/\/maven.yandex.net\/repository\/mobileads" }/g' android/build.gradle || true
-          sed -i 's/mavenCentral()/mavenCentral()\n        maven { url "https:\/\/maven.yandex.net\/repository\/mobileads" }/g' android/settings.gradle || true
+          sed -i 's/mavenCentral()/maven { url "https:\/\/https://googleapis.com\/maven2" }\n        maven { url "https:\/\/maven.yandex.net\/repository\/mobileads" }\n        mavenCentral()/g' android/build.gradle || true
+          sed -i 's/mavenCentral()/maven { url "https:\/\/https://googleapis.com\/maven2" }\n        maven { url "https:\/\/maven.yandex.net\/repository\/mobileads" }\n        mavenCentral()/g' android/settings.gradle || true
           sed -i 's/dependencies {/dependencies {\n    implementation "com.yandex.android:mobileads:8.0.0"/g' android/app/build.gradle
           cp MainActivity.java android/app/src/main/java/ru/agudin/natalpro/MainActivity.java
 
