@@ -173,7 +173,8 @@
 <div class="container">
   <div class="header glass">
     <div class="header-title">✦ НаталПро</div>
-    <div class="active-user-badge" id="activeUserBadge" onclick="switchTab('profiles')">👤 Мой профиль</div>
+        <div class="active-user-badge" id="activeUserBadge" onclick="toggleProfileScreen()">👤 Мой профиль</div>
+    
   </div>
 
   <div class="screen active" id="screen-chart">
@@ -1486,9 +1487,56 @@ function updateLiveClockAndDay() {
   }
 }
 
+function toggleProfileScreen() {
+  const prof = document.getElementById('screen-profiles');
+  if (prof && prof.classList.contains('active')) {
+    const firstBtn = document.querySelectorAll('.nav-item').at(0);
+    switchTab('chart', firstBtn);
+  } else {
+    const lastBtn = document.querySelectorAll('.nav-item').at(4);
+    switchTab('profiles', lastBtn);
+  }
+}
+
+function fixTimeMask(id) {
+  const oldEl = document.getElementById(id);
+  if (!oldEl) return;
+  const el = oldEl.cloneNode(true);
+  oldEl.parentNode.replaceChild(el, oldEl);
+
+  el.addEventListener('input', function() {
+    let raw = el.value.replace(/[^\d:]/g, '');
+    if (/^\d:/.test(raw)) {
+      raw = '0' + raw;
+    }
+    let d = raw.replace(/\D/g, '').slice(0, 4);
+    if (d.length >= 3) {
+      el.value = d.slice(0, 2) + ':' + d.slice(2);
+    } else if (d.length === 2 && raw.includes(':')) {
+      el.value = d + ':';
+    } else {
+      el.value = d;
+    }
+  });
+
+  el.addEventListener('blur', function() {
+    let m = el.value.match(/^(\d{1,2}):(\d{1,2})$/);
+    if (m) {
+      let h = Math.min(23, parseInt(m[1], 10));
+      let min = Math.min(59, parseInt(m[2], 10));
+      el.value = String(h).padStart(2, '0') + ':' + String(min).padStart(2, '0');
+    } else if (/^\d{1,2}$/.test(el.value)) {
+      let h = Math.min(23, parseInt(el.value, 10));
+      el.value = String(h).padStart(2, '0') + ':00';
+    }
+  });
+}
+
 window.addEventListener('DOMContentLoaded', function() {
   initWheelTouch();
   fillMyForm();
+  fixTimeMask('myTime');
+  fixTimeMask('spTime');
   refreshAll();
   syncOnlineTime();
   setInterval(updateLiveClockAndDay, 1000);
