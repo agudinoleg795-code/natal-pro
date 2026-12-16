@@ -1446,15 +1446,14 @@ function getActualNow() {
 
 async function syncOnlineTime() {
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 4000);
-    const res = await fetch('https://worldtimeapi.org', { signal: controller.signal, cache: 'no-store' });
-   
-    clearTimeout(timer);
+    const res = await fetch(
+      'https://worldtimeapi.org',
+      { cache: 'no-store' }
+    );
     if (res.ok) {
       const data = await res.json();
       if (data && data.unixtime) {
-        serverTimeOffset = (data.unixtime * 1000) - Date.now();
+        serverTimeOffset = data.unixtime * 1000 - Date.now();
       }
     }
   } catch (e) {}
@@ -1470,10 +1469,10 @@ function updateLiveClockAndDay() {
   const min = String(now.getMinutes()).padStart(2, '0');
   const ss = String(now.getSeconds()).padStart(2, '0');
 
-  const dayKey = `${yyyy}-${mm}-${dd}`;
+  const dayKey = yyyy + '-' + mm + '-' + dd;
   const badge = document.getElementById('liveDateTimeBadge');
   if (badge) {
-    badge.textContent = `${dd}.${mm}.${yyyy} • ${hh}:${min}:${ss}`;
+    badge.textContent = dd + '.' + mm + '.' + yyyy + ' • ' + hh + ':' + min + ':' + ss;
   }
 
   if (lastRenderedDayKey && lastRenderedDayKey !== dayKey) {
