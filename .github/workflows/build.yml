@@ -1,0 +1,79 @@
+name: Build Signed APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: 17
+
+      - name: Install Libraries and Prepare Web Assets
+        run: |
+          npm install
+          mkdir -p www
+          cp index.html www/
+          cp bg.png www/
+          cp icon.png www/
+          cp node_modules/astronomy-engine/astronomy.browser.min.js www/astronomy.browser.min.js
+          npx cap add android
+
+      - name: Configure Yandex Ads SDK and MainActivity
+        run: |
+          sed -i 's/mavenCentral()/mavenCentral()\n        maven { url "https:\/\/maven.yandex.net\/repository\/mobileads" }/g' android/build.gradle || true
+          sed -i 's/mavenCentral()/mavenCentral()\n        maven { url "https:\/\/maven.yandex.net\/repository\/mobileads" }/g' android/settings.gradle || true
+          sed -i 's/dependencies {/dependencies {\n    implementation "com.yandex.android:mobileads:8.0.0"/g' android/app/build.gradle
+          cp MainActivity.java android/app/src/main/java/ru/agudin/natalpro/MainActivity.java
+
+      - name: Generate Full-Bleed App Icons
+        run: |
+          python3 -m pip install --break-system-packages pillow
+          python3 -c '
+          from PIL import Image
+          import os
+          img = Image.open("icon.png").convert("RGBA")
+          bg_color = img.getpixel((10, 10))
+          sizes = {"mipmap-mdpi": 48, "mipmap-hdpi": 72, "mipmap-xhdpi": 96, "mipmap-xxhdpi": 144, "mipmap-xxxhdpi": 192}
+          for folder, size in sizes.items():
+              path = f"android/app/src/main/res/{folder}"
+              os.makedirs(path, exist_ok=True)
+              canvas = Image.new("RGBA", (size, size), bg_color)
+              inner = int(size * 0.82)
+              offset = (size - inner) // 2
+              resized = img.resize((inner, inner), Image.LANCZOS)
+              canvas.paste(resized, (offset, offset), resized)
+              canvas.save(f"{path}/ic_launcher.png")
+              canvas.save(f"{path}/ic_launcher_round.png")
+              canvas.save(f"{path}/ic_launcher_foreground.png")
+          '
+
+      - name: Build and Sign Release APK
+        run: |
+          cd android
+          ./gradlew assembleRelease
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | tail -n 1)"
+          keytool -genkey -v -keystore release.keystore -alias natalpro -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=Agudin, OU=Dev, O=NatalPro, L=Voronezh, S=Voronezh, C=RU"
+          $BUILD_TOOLS/zipalign -v -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app/build/outputs/apk/release/aligned.apk
+          $BUILD_TOOLS/apksigner sign --ks release.keystore --ks-key-alias natalpro --ks-pass pass:123456 --key-pass pass:123456 --out app/build/outputs/apk/release/NatalPro-release.apk app/build/outputs/apk/release/aligned.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NatalPro-APK
+          path: android/app/build/outputs/apk/release/NatalPro-release.apk
+          
