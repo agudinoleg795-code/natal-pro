@@ -195,12 +195,15 @@
     </div>
 
     <div class="card glass">
-      <div class="sub-tabs">
+            <div class="sub-tabs" style="flex-wrap:wrap;">
         <button class="sub-btn active" onclick="setInterpretTab('personality', this)">Характер и Плюсы</button>
-        <button class="sub-btn" onclick="setInterpretTab('love', this)">Любовь и Брак</button>
-        <button class="sub-btn" onclick="setInterpretTab('money', this)">Деньги и Карьера</button>
-        <button class="sub-btn" onclick="setInterpretTab('karma', this)">Карма и Таблица</button>
-      </div>
+        <button class="sub-btn" onclick="setInterpretTab('love', this)">Любовь</button>
+        <button class="sub-btn" onclick="setInterpretTab('money', this)">Деньги</button>
+        <button class="sub-btn" onclick="setInterpretTab('karma', this)">Карма</button>
+        <button class="sub-btn" onclick="setInterpretTab('aspects_pro', this)">⚠️ Риски и Плюсы</button>
+        <button class="sub-btn" onclick="setInterpretTab('health_astro', this)">🩺 Астро-здоровье</button>
+            </div>
+      
       <div id="interpretContent"></div>
     </div>
   </div>
@@ -337,6 +340,35 @@
           <input type="number" step="0.5" id="myTz" class="field" value="5">
         </div>
       </div>
+          <div style="margin:14px 0 8px;padding-top:10px;border-top:1px solid rgba(251,191,36,0.2);font-size:13px;font-weight:700;color:#fbbf24;">
+      📍 Где сейчас живёте (Релокация и транзиты)
+    </div>
+    <div class="row-2-eq">
+      <div class="input-group">
+        <label>Страна проживания</label>
+        <input type="text" id="curCountry" class="field" placeholder="Россия">
+      </div>
+      <div class="input-group">
+        <label>Город проживания</label>
+        <input type="text" id="curCity" class="field" placeholder="Воронеж">
+      </div>
+    </div>
+    <div class="city-results" id="curCityResults" style="margin-top:-6px;margin-bottom:8px;"></div>
+    <div class="row-3">
+      <div class="input-group">
+        <label>Широта</label>
+        <input type="number" step="0.01" id="curLat" class="field" value="">
+      </div>
+      <div class="input-group">
+        <label>Долгота</label>
+        <input type="number" step="0.01" id="curLon" class="field" value="">
+      </div>
+      <div class="input-group">
+        <label>UTC (+/-)</label>
+        <input type="number" step="0.5" id="curTz" class="field" value="">
+      </div>
+  </div>
+      
       <button class="glass-btn" onclick="saveMyProfile()">✦ Сохранить мою карту</button>
     </div>
   </div>
@@ -1350,14 +1382,38 @@ function saveMyProfile() {
   const tMatch = rawTime.match(/^(\d{2}):(\d{2})$/);
   if (tMatch) cleanTime = tMatch.at(1) + ':' + tMatch.at(2);
 
-  const country = document.getElementById('myCountry').value.trim() || myProfile.country || 'Россия';
-  const city = document.getElementById('myCity').value.trim() || myProfile.city || 'Москва';
+    const country = document.getElementById('myCountry').value.trim() || myProfile.country;
+  const city = document.getElementById('myCity').value.trim() || myProfile.city;
   const lat = parseFloat(document.getElementById('myLat').value) || 40.78;
   const lon = parseFloat(document.getElementById('myLon').value) || 72.34;
   const tz = parseFloat(document.getElementById('myTz').value);
   const validTz = isNaN(tz) ? 5 : tz;
 
-  myProfile = { name: name, date: isoDate, time: cleanTime, country: country, city: city, lat: lat, lon: lon, tz: validTz };
+  const curCountry = (document.getElementById('curCountry').value || '').trim() || country;
+  const curCity = (document.getElementById('curCity').value || '').trim() || city;
+  const curLatRaw = parseFloat(document.getElementById('curLat').value);
+  const curLonRaw = parseFloat(document.getElementById('curLon').value);
+  const curTzRaw = parseFloat(document.getElementById('curTz').value);
+
+  const curLat = isNaN(curLatRaw) ? lat : curLatRaw;
+  const curLon = isNaN(curLonRaw) ? lon : curLonRaw;
+  const curTz = isNaN(curTzRaw) ? validTz : curTzRaw;
+
+  myProfile = {
+    name: name,
+    date: isodate,
+    time: cleanTime,
+    country: country,
+    city: city,
+    lat: lat,
+    lon: lon,
+    tz: validTz,
+    curCountry: curCountry,
+    curCity: curCity,
+    curLat: curLat,
+    curLon: curLon,
+    curTz: curTz
+  };
   localStorage.setItem('natal_me_v4', JSON.stringify(myProfile));
   refreshAll();
   switchTab('chart', document.querySelectorAll('.nav-item').item(0));
@@ -1372,7 +1428,16 @@ function fillMyForm() {
   document.getElementById('myLat').value = myProfile.lat;
   document.getElementById('myLon').value = myProfile.lon;
   document.getElementById('myTz').value = myProfile.tz;
-}
+
+  if (document.getElementById('curCountry')) {
+    document.getElementById('curCountry').value = myProfile.curCountry || myProfile.country || '';
+    document.getElementById('curCity').value = myProfile.curCity || myProfile.city || '';
+    document.getElementById('curLat').value = (myProfile.curLat !== undefined) ? myProfile.curLat : myProfile.lat;
+    document.getElementById('curLon').value = (myProfile.curLon !== undefined) ? myProfile.curLon : myProfile.lon;
+    document.getElementById('curTz').value = (myProfile.curTz !== undefined) ? myProfile.curTz : myProfile.tz;
+  }
+         }
+    
 
 function refreshAll() {
   document.getElementById('activeUserBadge').textContent = '👤 ' + myProfile.name;
@@ -1534,11 +1599,175 @@ function fixTimeMask(id) {
   });
 }
 
+const MED_PLANETS = {
+  'Солнце': { organ: 'Сердце, сосуды, артериальное давление, позвоночник и общий жизненный тонус.', risk: 'При напряжённых аспектах (квадрат/оппозиция) — риск скачков давления, переутомления, скачков температуры и воспалений от перегрева или стресса.', advice: 'Не работать на износ, беречь сердце от резких перегрузок, высыпаться и держать ровный режим дня.' },
+  'Луна': { organ: 'Желудок, ЖКТ, лимфатическая система, водный баланс, гормональный фон и психосоматика.', risk: 'При напряжении — гастриты на нервной почве, отёки, тревожный сон и реакции тела на стресс и обиды.', advice: 'Регулярное тёплое питание без еды на бегу, защита от хронического стресса и полноценное восстановление нервной системы.' },
+  'Меркурий': { organ: 'Дыхательные пути, бронхи, нервная система, кисти рук и вестибулярный аппарат.', risk: 'При напряжённых аспектах — невралгии, спазмы сосудов от информационного перегруза, бессонница и частые простуды горла/бронхов.', advice: 'Делать паузы без экрана и новостей перед сном, дышать свежим воздухом и разгружать голову.' },
+  'Венера': { organ: 'Почки, щитовидная железа, обмен веществ, горло и венозный отток.', risk: 'При напряжении — сбои обмена веществ от сладкого/переедания, застой жидкости и чувствительность почек к переохлаждению.', advice: 'Контролировать сахар и соль, пить чистую воду и держать поясницу и горло в тепле.' },
+  'Марс': { organ: 'Мышцы, голова, кровь, надпочечники и острые воспалительные процессы.', risk: 'При напряжённых аспектах — повышенный травматизм, головные боли напряжения, резкие воспаления, ожоги и порезы из-за спешки.', advice: 'Сбрасывать агрессию и напряжение через регулярный спорт, но без резких рывков без разминки.' },
+  'Юпитер': { organ: 'Печень, желчный пузырь, поджелудочная железа и жировой обмен.', risk: 'При напряжении — перегрузка печени и желчного пузыря при злоупотреблении жирной пищей, алкоголем или избытке нагрузок.', advice: 'Умеренность в еде, разгрузочные дни для ЖКТ и контроль уровня сахара и холестерина.' },
+  'Сатурн': { organ: 'Кости, суставы, колени, зубы, позвоночник и кожа.', risk: 'При напряжённых аспектах — хронические зажимы в спине, хруст и боли в суставах, камнеобразование и снижение иммунитета от холода.', advice: 'Беречь спину и колени от переохлаждения, делать суставную гимнастику и следить за витамином D и кальцием.' },
+  'Уран': { organ: 'Нервные импульсы, судороги, скачки давления и внезапные спазмы.', risk: 'При напряжении — резкие сбои ритма, скачки давления на смену погоды и нервное истощение.', advice: 'Стабильный график сна, отказ от избытка кофеина и энергетика.' },
+  'Нептун': { organ: 'Иммунитет, аллергии, эндокринная система и чувствительность к препаратам.', risk: 'При напряжении — скрытые вялотекущие воспаления, аллергические реакции и сильная чувствительность к алкоголю и лекарствам.', advice: 'Осторожность с любыми препаратами и химией, чистая вода и крепкий сон.' },
+  'Плутон': { organ: 'Клеточное обновление, регенерация, глубокие резервы организма и эндокринная система.', risk: 'При напряжении — склонность терпеть боль до последнего, пока проблема не перейдёт в острую фазу.', advice: 'Не игнорировать сигналы тела и проходить плановую проверку организма заранее.' }
+};
+
+const MED_SIGNS = {
+  'Овен': 'голова, сосуды головного мозга, глаза и верхняя челюсть',
+  'Телец': 'горло, шея, голосовые связки и щитовидная железа',
+  'Близнецы': 'лёгкие, бронхи, плечи, руки и нервная проводимость',
+  'Рак': 'желудок, пищевод, грудная клетка и слизистые оболочки',
+  'Лев': 'сердце, коронарные сосуды, грудной отдел позвоночника и спина',
+  'Дева': 'кишечник, пищеварение, поджелудочная железа и усвоение веществ',
+  'Весы': 'почки, поясница, надпочечники и кислотно-щелочной баланс',
+  'Скорпион': 'мочеполовая система, органы малого таза и выделительная система',
+  'Стрелец': 'печень, желчный пузырь, тазобедренные суставы и бёдра',
+  'Козерог': 'колени, опорно-двигательный аппарат, позвоночник, зубы и кожа',
+  'Водолей': 'голени, лодыжки, вены и периферическая нервная система',
+  'Рыбы': 'стопы, лимфатическая система, иммунитет и психоэмоциональный фон'
+};
+         function getRelocationData() {
+  if (!myProfile) return null;
+  const cLat = (myProfile.curLat !== undefined) ? myProfile.curLat : myProfile.lat;
+  const cLon = (myProfile.curLon !== undefined) ? myProfile.curLon : myProfile.lon;
+  const cTz = (myProfile.curTz !== undefined) ? myProfile.curTz : myProfile.tz;
+  const cCity = myProfile.curCity || myProfile.city;
+  const isMoved = (Math.abs(cLat - myProfile.lat) > 0.2 || Math.abs(cLon - myProfile.lon) > 0.2);
+  const relChart = computeAstrology(myProfile.date, myProfile.time, cLat, cLon, cTz);
+  return { isMoved, cCity, relChart };
+}
+
+function buildAspectsProHTML(data) {
+  if (!data || !data.aspects) return '<div class="interp-box">Нет данных для расчёта.</div>';
+  const tense = data.aspects.filter(a => a.type === 'Квадрат' || a.type === 'Оппозиция');
+  const good = data.aspects.filter(a => a.type === 'Трин' || a.type === 'Секстиль');
+  const conj = data.aspects.filter(a => a.type === 'Соединение');
+  const rel = getRelocationData();
+
+  let html = '';
+  if (rel && rel.isMoved && rel.relChart) {
+    const oldAsc = data.ascSign ? data.ascSign.name : '';
+    const newAsc = rel.relChart.ascSign ? rel.relChart.ascSign.name : '';
+    const oldMc = data.mcSign ? data.mcSign.name : '';
+    const newMc = rel.relChart.mcSign ? rel.relChart.mcSign.name : '';
+    html += `<div class="interp-box" style="border-color:rgba(56,189,248,0.45);background:rgba(14,116,144,0.18);">
+      <div class="interp-title" style="color:#38bdf8;">🌍 Карта релокации: ${myProfile.city} → ${rel.cCity}</div>
+      <div class="interp-text">• <b>Асцендент (подача и энергия):</b> сменился с <b>${oldAsc}</b> на <b>${newAsc}</b>.<br>
+      • <b>Середина неба MC (карьера и статус):</b> перешла из <b>${oldMc}</b> в <b>${newMc}</b>.<br>
+      • <b>Совет по переезду:</b> положения планет в знаках остались от места рождения, но в <b>${rel.cCity}</b> сместилась сетка домов — усилились те сферы жизни, куда перешли Солнце, Юпитер и Венера.</div>
+    </div>`;
+  }
+
+  html += `<div class="interp-box" style="border-color:rgba(248,113,113,0.45);background:rgba(127,29,29,0.2);">
+    <div class="interp-title" style="color:#fca5a5;">⚠️ Напряжённые аспекты (На что обратить внимание: ${tense.length})</div>`;
+  if (!tense.length) {
+    html += `<div class="interp-text">В вашей карте нет жёстких квадратов и оппозиций — энергия течёт ровно, но важно не расслабляться и самому ставить себе амбициозные цели.</div>`;
+  } else {
+    tense.forEach(a => {
+      const tip = a.type === 'Оппозиция'
+        ? 'Конфликт двух крайностей (тянет в разные стороны). Решение — не выбирать что-то одно, а искать баланс и компромисс.'
+        : 'Внутреннее напряжение и резкие вспышки (90°). Это главный двигатель роста: направляйте эту энергию в работу, спорт и конкретные действия, иначе она уйдёт в конфликты.';
+      html += `<div class="interp-text" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);">
+        <b>${a.p1} — ${a.p2} (${a.type}, орб ${a.orb}°):</b><br>${tip}
+      </div>`;
+    });
+  }
+  html += `</div>`;
+
+  html += `<div class="interp-box" style="border-color:rgba(74,222,128,0.45);background:rgba(20,83,45,0.2);">
+    <div class="interp-title" style="color:#86efac;">✅ Положительные аспекты (Таланты и везение: ${good.length + conj.length})</div>`;
+  if (!good.length && !conj.length) {
+    html += `<div class="interp-text">Ваши успехи достигаются через личную волю и дисциплину, а не на чистом везении.</div>`;
+  } else {
+    [...conj, ...good].forEach(a => {
+      const desc = a.type === 'Соединение'
+        ? 'Слияние сил двух планет — мощный фокус и концентрация качеств в одной точке.'
+        : (a.type === 'Трин'
+          ? 'Врождённый талант и поток удачи (120°) — здесь всё получается естественно, важно не лениться и монетизировать этот дар.'
+          : 'Гармоничный шанс (60°) — даёт отличные возможности, если вы сами проявляете инициативу.');
+      html += `<div class="interp-text" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);">
+        <b>${a.p1} — ${a.p2} (${a.type}):</b> ${desc}
+      </div>`;
+    });
+  }
+  html += `</div>`;
+  return html;
+}
+
+function buildHealthAstroHTML(data) {
+  if (!data || !data.planets) return '<div class="interp-box">Нет данных для расчёта.</div>';
+  const ascName = data.ascSign ? data.ascSign.name : 'Овен';
+  const h6Index = Math.floor(((data.houses && data.houses[5] !== undefined ? data.houses[5] : 0) % 360) / 30);
+  const h12Index = (h6Index + 6) % 12;
+  const h6Sign = SIGNS[h6Index] ? SIGNS[h6Index].name : 'Дева';
+  const h12Sign = SIGNS[h12Index] ? SIGNS[h12Index].name : 'Рыбы';
+
+  const tense = (data.aspects || []).filter(a => a.type === 'Квадрат' || a.type === 'Оппозиция');
+  const stressedSet = new Set();
+  tense.forEach(a => { stressedSet.add(a.p1); stressedSet.add(a.p2); });
+
+  let html = `<div class="interp-box" style="border-color:rgba(251,191,36,0.4);background:rgba(120,53,15,0.2);">
+    <div class="interp-title" style="color:#fde68a;">🩺 База здоровья по домам карты</div>
+    <div class="interp-text">
+      • <b>Асцендент в знаке ${ascName} (тело и конституция):</b> базовая уязвимость — ${MED_SIGNS[ascName] || 'общий тонус'}.<br>
+      • <b>6-й дом (острые состояния и режим) в знаке ${h6Sign}:</b> требует внимания к зоне — ${MED_SIGNS[h6Sign] || 'пищеварение и режим'}.<br>
+      • <b>12-й дом (хроника и психосоматика) в знаке ${h12Sign}:</b> скрытая нагрузка на — ${MED_SIGNS[h12Sign] || 'нервную систему и сон'}.
+    </div>
+  </div>`;
+
+  html += `<div class="interp-box" style="border-color:rgba(244,63,94,0.45);background:rgba(136,19,55,0.2);">
+    <div class="interp-title" style="color:#fda4af;">🧬 Анализ планет в напряжённых аспектах</div>`;
+
+  if (!stressedSet.size) {
+    html += `<div class="interp-text">В вашей натальной карте нет напряжённых аспектов между планетами — базовый запас прочности организма высокий. Поддерживайте его по знаку 6-го дома (${h6Sign}).</div>`;
+  } else {
+    stressedSet.forEach(pName => {
+      const info = MED_PLANETS[pName];
+      if (!info) return;
+      const pAspects = tense.filter(a => a.p1 === pName || a.p2 === pName).map(a => `${a.p1}—${a.p2} (${a.type})`).join(', ');
+      html += `<div class="interp-text" style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.1);">
+        <b style="color:#fecdd3;">🔹 ${pName}</b> <span style="font-size:11px;color:#cbd5e1;">[${pAspects}]</span><br>
+        <b>За что отвечает:</b> ${info.organ}<br>
+        <b>Риск по аспектам:</b> ${info.risk}<br>
+        <b style="color:#86efac;">Астро-совет:</b> ${info.advice}
+      </div>`;
+    });
+  }
+  html += `<div style="margin-top:10px;font-size:11px;color:#94a3b8;">* Астрологический разбор носит рекомендательный характер по символизму карты и не заменяет консультацию врача.</div></div>`;
+  return html;
+}
+
+const origSetInterpretTab = window.setInterpretTab;
+window.setInterpretTab = function(tab, btn) {
+  if (tab === 'aspects_pro' || tab === 'health_astro') {
+    document.querySelectorAll('#screen-chart .sub-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const box = document.getElementById('interpretContent');
+    if (box) {
+      box.innerHTML = (tab === 'aspects_pro') ? buildAspectsProHTML(lastChartData) : buildHealthAstroHTML(lastChartData);
+    }
+    return;
+  }
+  if (typeof origSetInterpretTab === 'function') {
+    origSetInterpretTab(tab, btn);
+  }
+};
+
 window.addEventListener('DOMContentLoaded', function() {
   initWheelTouch();
   fillMyForm();
   fixTimeMask('myTime');
   fixTimeMask('spTime');
+
+  const curCountryEl = document.getElementById('curCountry');
+  const curCityEl = document.getElementById('curCity');
+  if (curCountryEl && typeof handleCitySearch === 'function') {
+    curCountryEl.addEventListener('input', () => handleCitySearch('cur'));
+  }
+  if (curCityEl && typeof handleCitySearch === 'function') {
+    curCityEl.addEventListener('input', () => handleCitySearch('cur'));
+  }
+
   refreshAll();
   syncOnlineTime();
   setInterval(updateLiveClockAndDay, 1000);
@@ -1554,4 +1783,3 @@ document.addEventListener('visibilitychange', function() {
 </body>
 </html>
 
- 
