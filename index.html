@@ -125,7 +125,7 @@
   }
   .partner-pill.active { background: linear-gradient(135deg, rgba(99, 102, 241, 0.65), rgba(56, 189, 248, 0.55)); border-color: #fde047; color: #fff; }
   .pill-x { color: #fca5a5; font-weight: 700; padding-left: 4px; }
-  .bottom-nav {
+    .bottom-nav {
     position: fixed;
     bottom: calc(10px + env(safe-area-inset-bottom));
     left: 8px;
@@ -133,6 +133,17 @@
     max-width: 470px;
     margin: 0 auto;
     z-index: 9999;
+    background: rgba(10, 15, 38, 0.92);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    border: 1px solid rgba(251, 191, 36, 0.28);
+    border-radius: 22px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 8px 4px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+    }
+ 
    
   .nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; color: #94a3b8; font-size: 10px; font-weight: 600; cursor: pointer; border: none; background: none; }
   .nav-item.active { color: #fde047; }
@@ -328,8 +339,26 @@
   <button class="nav-item" onclick="switchTab('synastry', this)"><span class="nav-icon">💞</span>Союз</button>
   <button class="nav-item" onclick="switchTab('wiki', this)"><span class="nav-icon">📚</span>База</button>
   <button class="nav-item" onclick="switchTab('profiles', this)"><span class="nav-icon">👤</span>Я</button>
-                                                                                </nav>
+</nav>
+
        <script>
+        if (!Array.prototype.at) {
+  Array.prototype.at = function(n) {
+    n = Math.trunc(n) || 0;
+    if (n < 0) n += this.length;
+    if (n < 0 || n >= this.length) return undefined;
+    return this[n];
+  };
+}
+if (!String.prototype.at) {
+  String.prototype.at = function(n) {
+    n = Math.trunc(n) || 0;
+    if (n < 0) n += this.length;
+    if (n < 0 || n >= this.length) return undefined;
+    return this[n];
+  };
+}
+        
 const SIGNS = [
   {
     name: 'Овен', prep: 'Овне', sym: '♈', el: 'Огонь', ruler: 'Марс',
