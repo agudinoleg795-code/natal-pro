@@ -1429,12 +1429,71 @@ function downloadUrl(url) {
   document.body.removeChild(a);
 }
 
+let serverTimeOffset = 0;
+let lastRenderedDayKey = '';
+
+function getActualNow() {
+  return new Date(Date.now() + serverTimeOffset);
+}
+
+async function syncOnlineTime() {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    const res = await fetch('https://worldtimeapi.org', { signal: controller.signal, cache: 'no-store' });
+   
+    clearTimeout(timer);
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.unixtime) {
+        serverTimeOffset = (data.unixtime * 1000) - Date.now();
+      }
+    }
+  } catch (e) {}
+  updateLiveClockAndDay();
+}
+
+function updateLiveClockAndDay() {
+  const now = getActualNow();
+  const dd = String(now.getDate()).padStart(2, '0');
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const yyyy = now.getFullYear();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const min = String(now.getMinutes()).padStart(2, '0');
+  const ss = String(now.getSeconds()).padStart(2, '0');
+
+  const dayKey = `${yyyy}-${mm}-${dd}`;
+  const badge = document.getElementById('liveDateTimeBadge');
+  if (badge) {
+    badge.textContent = `${dd}.${mm}.${yyyy} • ${hh}:${min}:${ss}`;
+  }
+
+  if (lastRenderedDayKey && lastRenderedDayKey !== dayKey) {
+    lastRenderedDayKey = dayKey;
+    if (typeof lastChartData !== 'undefined' && lastChartData) {
+      updateTodayForecast(lastChartData);
+    }
+  } else if (!lastRenderedDayKey) {
+    lastRenderedDayKey = dayKey;
+  }
+}
+
 window.addEventListener('DOMContentLoaded', function() {
   initWheelTouch();
   fillMyForm();
   refreshAll();
+  syncOnlineTime();
+  setInterval(updateLiveClockAndDay, 1000);
+  setInterval(syncOnlineTime, 300000);
+});
+
+document.addEventListener('visibilitychange', function() {
+  if (!document.hidden) {
+    syncOnlineTime();
+  }
 });
 </script>
 </body>
 </html>
+
  
