@@ -1637,24 +1637,67 @@ const MED_SIGNS = {
   return { isMoved, cCity, relChart };
 }
 
+function calcRealAspects(planets) {
+  const list = [];
+  if (!planets || !planets.length) return list;
+  const defs = [
+    { name: 'Соединение', deg: 0, orb: 7 },
+    { name: 'Секстиль', deg: 60, orb: 5 },
+    { name: 'Квадрат', deg: 90, orb: 6 },
+    { name: 'Трин', deg: 120, orb: 6 },
+    { name: 'Оппозиция', deg: 180, orb: 7 }
+  ];
+  for (let i = 0; i < planets.length; i++) {
+    for (let j = i + 1; j < planets.length; j++) {
+      const p1 = planets[i];
+      const p2 = planets[j];
+      const d1 = (p1.fullDeg !== undefined) ? p1.fullDeg : 0;
+      const d2 = (p2.fullDeg !== undefined) ? p2.fullDeg : 0;
+      let diff = Math.abs(d1 - d2) % 360;
+      if (diff > 180) diff = 360 - diff;
+      for (let k = 0; k < defs.length; k++) {
+        const orb = Math.abs(diff - defs[k].deg);
+        if (orb <= defs[k].orb) {
+          list.push({
+            p1: p1.name,
+            p2: p2.name,
+            type: defs[k].name,
+            orb: orb.toFixed(1)
+          });
+          break;
+        }
+      }
+    }
+  }
+  return list;
+}
+
+function getSignNameByDeg(deg) {
+  const idx = Math.floor((((deg || 0) % 360) + 360) % 360 / 30);
+  return SIGNS[idx] ? SIGNS[idx].name : 'Овен';
+}
+
 function buildAspectsProHTML(data) {
-  if (!data || !data.aspects) return '<div class="interp-box">Нет данных для расчёта.</div>';
-  const tense = data.aspects.filter(a => a.type === 'Квадрат' || a.type === 'Оппозиция');
-  const good = data.aspects.filter(a => a.type === 'Трин' || a.type === 'Секстиль');
-  const conj = data.aspects.filter(a => a.type === 'Соединение');
+  if (!data || !data.planets) return '<div class="interp-box">Нет данных для расчёта.</div>';
+  const aspects = calcRealAspects(data.planets);
+  const tense = aspects.filter(a => a.type === 'Квадрат' || a.type === 'Оппозиция');
+  const good = aspects.filter(a => a.type === 'Трин' || a.type === 'Секстиль');
+  const conj = aspects.filter(a => a.type === 'Соединение');
   const rel = getRelocationData();
 
   let html = '';
-  if (rel && rel.isMoved && rel.relChart) {
-    const oldAsc = data.ascSign ? data.ascSign.name : '';
-    const newAsc = rel.relChart.ascSign ? rel.relChart.ascSign.name : '';
-    const oldMc = data.mcSign ? data.mcSign.name : '';
-    const newMc = rel.relChart.mcSign ? rel.relChart.mcSign.name : '';
+  if (rel && rel.isMoved && rel.relChart && data.asc && rel.relChart.asc) {
+    const oldAscDeg = data.asc.fullDeg || 0;
+    const newAscDeg = rel.relChart.asc.fullDeg || 0;
+    const oldAsc = getSignNameByDeg(oldAscDeg);
+    const newAsc = getSignNameByDeg(newAscDeg);
+    const oldMc = getSignNameByDeg(oldAscDeg + 270);
+    const newMc = getSignNameByDeg(newAscDeg + 270);
     html += `<div class="interp-box" style="border-color:rgba(56,189,248,0.45);background:rgba(14,116,144,0.18);">
       <div class="interp-title" style="color:#38bdf8;">🌍 Карта релокации: ${myProfile.city} → ${rel.cCity}</div>
       <div class="interp-text">• <b>Асцендент (подача и энергия):</b> сменился с <b>${oldAsc}</b> на <b>${newAsc}</b>.<br>
       • <b>Середина неба MC (карьера и статус):</b> перешла из <b>${oldMc}</b> в <b>${newMc}</b>.<br>
-      • <b>Совет по переезду:</b> положения планет в знаках остались от места рождения, но в <b>${rel.cCity}</b> сместилась сетка домов — усилились те сферы жизни, куда перешли Солнце, Юпитер и Венера.</div>
+      • <b>Совет по переезду:</b> положения планет в знаках остались от места рождения, но в <b>${rel.cCity}</b> сместилась сетка домов — усилились те сферы, куда перешли Солнце, Юпитер и Венера.</div>
     </div>`;
   }
 
@@ -1686,7 +1729,7 @@ function buildAspectsProHTML(data) {
           ? 'Врождённый талант и поток удачи (120°) — здесь всё получается естественно, важно не лениться и монетизировать этот дар.'
           : 'Гармоничный шанс (60°) — даёт отличные возможности, если вы сами проявляете инициативу.');
       html += `<div class="interp-text" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);">
-        <b>${a.p1} — ${a.p2} (${a.type}):</b> ${desc}
+        <b>${a.p1} — ${a.p2} (${a.type}, орб ${a.orb}°):</b> ${desc}
       </div>`;
     });
   }
@@ -1695,14 +1738,14 @@ function buildAspectsProHTML(data) {
 }
 
 function buildHealthAstroHTML(data) {
-  if (!data || !data.planets) return '<div class="interp-box">Нет данных для расчёта.</div>';
-  const ascName = data.ascSign ? data.ascSign.name : 'Овен';
-  const h6Index = Math.floor(((data.houses && data.houses[5] !== undefined ? data.houses[5] : 0) % 360) / 30);
-  const h12Index = (h6Index + 6) % 12;
-  const h6Sign = SIGNS[h6Index] ? SIGNS[h6Index].name : 'Дева';
-  const h12Sign = SIGNS[h12Index] ? SIGNS[h12Index].name : 'Рыбы';
+  if (!data || !data.planets || !data.asc) return '<div class="interp-box">Нет данных для расчёта.</div>';
+  const ascDeg = data.asc.fullDeg || 0;
+  const ascName = getSignNameByDeg(ascDeg);
+  const h6Sign = getSignNameByDeg(ascDeg + 150);
+  const h12Sign = getSignNameByDeg(ascDeg + 330);
 
-  const tense = (data.aspects || []).filter(a => a.type === 'Квадрат' || a.type === 'Оппозиция');
+  const aspects = calcRealAspects(data.planets);
+  const tense = aspects.filter(a => a.type === 'Квадрат' || a.type === 'Оппозиция');
   const stressedSet = new Set();
   tense.forEach(a => { stressedSet.add(a.p1); stressedSet.add(a.p2); });
 
@@ -1735,7 +1778,8 @@ function buildHealthAstroHTML(data) {
   }
   html += `<div style="margin-top:10px;font-size:11px;color:#94a3b8;">* Астрологический разбор носит рекомендательный характер по символизму карты и не заменяет консультацию врача.</div></div>`;
   return html;
-}
+         }
+         
 
 const origSetInterpretTab = window.setInterpretTab;
 window.setInterpretTab = function(tab, btn) {
