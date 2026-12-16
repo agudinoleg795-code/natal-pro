@@ -1488,15 +1488,16 @@ function updateLiveClockAndDay() {
 }
 
 function toggleProfileScreen() {
-  const prof = document.getElementById('screen-profiles');
-  if (prof && prof.classList.contains('active')) {
-    const firstBtn = document.querySelectorAll('.nav-item').at(0);
-    switchTab('chart', firstBtn);
+  const btns = document.querySelectorAll('.nav-item');
+  const firstBtn = btns.at(0);
+  const lastBtn = btns.at(4);
+  if (lastBtn && lastBtn.classList.contains('active')) {
+    if (firstBtn) firstBtn.click();
   } else {
-    const lastBtn = document.querySelectorAll('.nav-item').at(4);
-    switchTab('profiles', lastBtn);
+    if (lastBtn) lastBtn.click();
   }
 }
+  
 
 function fixTimeMask(id) {
   const oldEl = document.getElementById(id);
