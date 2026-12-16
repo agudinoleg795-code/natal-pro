@@ -1489,14 +1489,15 @@ function updateLiveClockAndDay() {
 
 function toggleProfileScreen() {
   const btns = document.querySelectorAll('.nav-item');
-  const firstBtn = btns.at(0);
-  const lastBtn = btns.at(4);
+  const firstBtn = btns[0];
+  const lastBtn = btns[4];
   if (lastBtn && lastBtn.classList.contains('active')) {
     if (firstBtn) firstBtn.click();
   } else {
     if (lastBtn) lastBtn.click();
   }
-}
+                                             }
+      
   
 
 function fixTimeMask(id) {
