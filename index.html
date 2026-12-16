@@ -1,485 +1,840 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>НаталПро</title>
-  <script src="astronomy.browser.min.js"></script>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body {
-      min-height: 100vh;
-      background: #060a1f url('bg.png') no-repeat center center fixed;
-      background-size: cover;
-      color: #f8fafc;
-      padding: 14px 12px 86px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .container { width: 100%; max-width: 460px; }
-    .header {
-      text-align: center; margin-bottom: 12px;
-      display: flex; justify-content: space-between; align-items: center;
-      background: rgba(10, 16, 42, 0.78); backdrop-filter: blur(12px);
-      border: 1px solid rgba(251, 191, 36, 0.25); border-radius: 18px; padding: 10px 14px;
-    }
-    .header-title { font-size: 18px; font-weight: 700; color: #fbbf24; letter-spacing: 0.4px; }
-    .active-user-badge {
-      font-size: 12px; background: rgba(251, 191, 36, 0.16); color: #fde68a;
-      padding: 5px 10px; border-radius: 12px; border: 1px solid rgba(251, 191, 36, 0.3);
-      cursor: pointer; max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .screen { display: none; animation: fadeIn 0.2s ease; }
-    .screen.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-    .card {
-      background: rgba(11, 18, 48, 0.82);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(251, 191, 36, 0.22);
-      border-radius: 22px;
-      padding: 16px 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-    }
-    .card h2 { font-size: 17px; color: #fbbf24; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
-    .wheel-wrap { display: flex; justify-content: center; align-items: center; margin: 6px 0 12px; }
-    #natalCanvas { width: 100%; max-width: 330px; height: auto; border-radius: 50%; }
-    .sub-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 12px; }
-    .sub-btn {
-      padding: 9px 6px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15);
-      background: rgba(255,255,255,0.06); color: #e2e8f0; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .sub-btn.active { background: linear-gradient(135deg, #d97706, #b45309); border-color: #fbbf24; color: #fff; }
-      .planet-item {
-      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 14px; padding: 11px 12px; margin-bottom: 8px;
-    }
-    .planet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-    .planet-name { font-weight: 700; color: #fde68a; font-size: 14px; }
-    .planet-sign { font-size: 12px; background: rgba(99, 102, 241, 0.28); color: #c7d2fe; padding: 2px 8px; border-radius: 8px; }
-    .planet-desc { font-size: 13px; line-height: 1.45; color: #cbd5e1; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>НаталПро</title>
+<script src="astronomy.browser.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body {
+    min-height: 100vh;
+    background: #070a17 url('bg.png') no-repeat center center fixed;
+    background-size: cover;
+    color: #f8fafc;
+    padding: 14px 12px 92px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .container { width: 100%; max-width: 460px; }
+  .header {
+    text-align: center; margin-bottom: 12px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(10, 16, 42, 0.85); backdrop-filter: blur(12px);
+    border: 1px solid rgba(251, 191, 36, 0.25); border-radius: 18px; padding: 10px 14px;
+  }
+  .header-title { font-size: 18px; font-weight: 700; color: #fbbf24; letter-spacing: 0.4px; }
+  .active-user-badge {
+    font-size: 12px; background: rgba(251, 191, 36, 0.16); color: #fde68a;
+    padding: 6px 12px; border-radius: 12px; border: 1px solid rgba(251, 191, 36, 0.35);
+    cursor: pointer; max-width: 175px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .screen { display: none; animation: fadeIn 0.2s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .card {
+    background: rgba(11, 18, 44, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(251, 191, 36, 0.22);
+    border-radius: 22px;
+    padding: 16px 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+  .card h2 { font-size: 17px; color: #fbbf24; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+  .wheel-wrap { display: flex; justify-content: center; align-items: center; margin: 4px 0 12px; }
+  #natalCanvas { width: 100%; max-width: 340px; height: auto; border-radius: 50%; background: radial-gradient(circle, #0d1538 0%, #060919 100%); box-shadow: 0 0 25px rgba(251,191,36,0.12); }
+  .sub-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 12px; }
+  .sub-btn {
+    padding: 10px 6px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.06); color: #e2e8f0; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .sub-btn.active { background: linear-gradient(135deg, #f59e0b, #d97706, #b45309); border-color: #fbbf24; color: #fff; }
+  .planet-item {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 14px; padding: 12px; margin-bottom: 9px;
+  }
+  .planet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+  .planet-name { font-weight: 700; color: #fde68a; font-size: 14px; }
+  .planet-sign { font-size: 11px; background: rgba(99, 102, 241, 0.28); border: 1px solid rgba(129, 140, 248, 0.4); color: #c7d2fe; padding: 3px 8px; border-radius: 8px; white-space: nowrap; }
+  .planet-desc { font-size: 13px; line-height: 1.52; color: #cbd5e1; }
     .gold-btn {
-      width: 100%; padding: 14px; border-radius: 15px; border: none;
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
-      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
-    }
-    .gold-btn:active { transform: scale(0.98); }
-    .input-group { margin-bottom: 11px; }
-    .input-group label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
-    .field {
-      width: 100%; padding: 11px 12px; border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.18); background: rgba(0,0,0,0.35);
-      color: #fff; font-size: 15px; outline: none;
-    }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
-    .city-results {
-      background: #0f172a; border: 1px solid rgba(251,191,36,0.35);
-      border-radius: 12px; margin-top: 4px; max-height: 150px; overflow-y: auto; display: none;
-    }
-    .city-opt { padding: 9px 12px; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.08); cursor: pointer; }
-    .profile-card {
-      display: flex; justify-content: space-between; align-items: center;
-      background: rgba(255,255,255,0.06); padding: 11px 12px; border-radius: 14px;
-      margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.1);
-    }
-    .profile-card.selected { border-color: #fbbf24; background: rgba(251,191,36,0.12); }
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(8, 13, 36, 0.94); backdrop-filter: blur(16px);
-      border-top: 1px solid rgba(251, 191, 36, 0.25);
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      padding: 8px 4px 10px; z-index: 100;
-    }
-    .nav-item {
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      color: #94a3b8; font-size: 11px; font-weight: 600; cursor: pointer; border: none; background: none;
-    }
-    .nav-item.active { color: #fbbf24; }
-    .nav-icon { font-size: 19px; }
-    .luck-meter {
-      text-align: center; padding: 14px; border-radius: 16px;
-      background: linear-gradient(135deg, rgba(245,158,11,0.18), rgba(99,102,241,0.18));
-      border: 1px solid rgba(251,191,36,0.3); margin-bottom: 12px;
-    }
-    .luck-score { font-size: 32px; font-weight: 800; color: #fbbf24; }
-  </style>
+    width: 100%; padding: 13px; border-radius: 15px; border: none;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 4px 18px rgba(245, 158, 11, 0.35);
+  }
+  .gold-btn:active { transform: scale(0.98); }
+  .ghost-btn {
+    width: 100%; padding: 10px; border-radius: 12px; border: 1px dashed rgba(251,191,36,0.45);
+    background: rgba(251,191,36,0.08); color: #fde68a; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 8px;
+  }
+  .input-group { margin-bottom: 12px; position: relative; }
+  .input-group label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 5px; }
+  .field {
+    width: 100%; padding: 11px 10px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.2); background: rgba(6, 10, 26, 0.85);
+    color: #fff; font-size: 14px; outline: none;
+  }
+  .field:focus { border-color: #fbbf24; }
+  select.field option { background: #0f172a; color: #fff; }
+  .date-grid { display: grid; grid-template-columns: 0.75fr 1.25fr 1fr; gap: 5px; }
+  .time-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .row-2 { display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 8px; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .city-results {
+    background: #0f172a; border: 1px solid rgba(251,191,36,0.45);
+    border-radius: 12px; margin-top: 4px; max-height: 170px; overflow-y: auto; display: none;
+  }
+  .city-opt { padding: 10px 12px; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.08); cursor: pointer; color: #f1f5f9; }
+  .city-opt:active { background: rgba(251,191,36,0.2); }
+  .profile-card {
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(255,255,255,0.06); padding: 12px; border-radius: 14px;
+    margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.12); cursor: pointer;
+  }
+  .profile-card.selected { border-color: #fbbf24; background: rgba(251,191,36,0.14); }
+  .del-btn { background: rgba(239,68,68,0.2); border: 1px solid rgba(239,68,68,0.4); color: #fca5a5; border-radius: 8px; padding: 5px 9px; font-size: 11px; margin-left: 8px; cursor: pointer; }
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(8, 13, 36, 0.94); backdrop-filter: blur(15px);
+    border-top: 1px solid rgba(251, 191, 36, 0.25);
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    padding: 8px 4px 10px; z-index: 100;
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    color: #94a3b8; font-size: 11px; font-weight: 600; cursor: pointer; border: none; background: none;
+  }
+  .nav-item.active { color: #fbbf24; }
+  .nav-icon { font-size: 19px; }
+  .luck-meter {
+    text-align: center; padding: 14px; border-radius: 16px;
+    background: linear-gradient(135deg, rgba(245,158,11,0.18), rgba(99,102,241,0.18));
+    border: 1px solid rgba(251,191,36,0.32); margin-bottom: 12px;
+  }
+  .luck-score { font-size: 32px; font-weight: 800; color: #fbbf24; }
+  .syn-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .syn-box { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; padding: 9px 10px; }
+  .syn-box-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
+  .bar-bg { width: 100%; height: 6px; background: rgba(255,255,255,0.12); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+  .summary-verdict { background: rgba(251,191,36,0.1); border-left: 3px solid #fbbf24; padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.5; color: #fef3c7; margin-bottom: 12px; }
+</style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <div class="header-title">✨ НаталПро</div>
-      <div class="active-user-badge" id="activeUserBadge" onclick="switchTab('profiles')">👤 Мой профиль</div>
-    </div>
+<div class="container">
+  <div class="header">
+    <div class="header-title">✨ НаталПро</div>
+    <div class="active-user-badge" id="activeUserBadge" onclick="switchTab('profiles')">👤 Мой профиль</div>
+  </div>
 
-    <div class="screen active" id="screen-chart">
-      <div class="card">
-        <h2 id="chartOwnerTitle">Натальная карта</h2>
-        <div class="wheel-wrap"><canvas id="natalCanvas" width="600" height="600"></canvas></div>
-        <button class="gold-btn" onclick="saveChartImage()">⬇️ Скачать карту PNG</button>
-      </div>
-      <div class="card">
-        <div class="sub-tabs">
-          <button class="sub-btn active" onclick="setInterpretTab('personality', this)">Личность</button>
-          <button class="sub-btn" onclick="setInterpretTab('karma', this)">Что было (Карма)</button>
-          <button class="sub-btn" onclick="setInterpretTab('money', this)">Деньги и Любовь</button>
-          <button class="sub-btn" onclick="setInterpretTab('future', this)">Что ждёт</button>
-        </div>
-        <div id="interpretContent"></div>
-      </div>
+  <div class="screen active" id="screen-chart">
+    <div class="card">
+      <h2 id="chartOwnerTitle">Натальная карта</h2>
+      <div class="wheel-wrap"><canvas id="natalCanvas" width="600" height="600"></canvas></div>
+      <button class="gold-btn" onclick="saveChartImage()">⬇️ Скачать карту PNG</button>
     </div>
-
-    <div class="screen" id="screen-today">
-      <div class="card">
-        <h2>🌙 Прогноз на сегодня</h2>
-        <div class="luck-meter">
-          <div style="font-size:12px;color:#cbd5e1;">Индекс гармонии и удачи дня</div>
-          <div class="luck-score" id="todayScore">84%</div>
-          <div style="font-size:13px;color:#fde68a;margin-top:4px;" id="moonPhaseText">Растущая Луна</div>
-        </div>
-        <div id="todayForecastContent"></div>
+    <div class="card">
+      <div class="sub-tabs">
+        <button class="sub-btn active" onclick="setInterpretTab('personality', this)">Личность</button>
+        <button class="sub-btn" onclick="setInterpretTab('karma', this)">Что было (Карма)</button>
+        <button class="sub-btn" onclick="setInterpretTab('money', this)">Деньги и Любовь</button>
+        <button class="sub-btn" onclick="setInterpretTab('future', this)">Что ждёт</button>
       </div>
-    </div>
-
-    <div class="screen" id="screen-synastry">
-      <div class="card">
-        <h2>💞 Совместимость (Синастрия)</h2>
-        <div class="input-group">
-          <label>Выберите партнёра из сохранённых профилей:</label>
-          <select id="partnerSelect" class="field" onchange="calcSynastry()"></select>
-        </div>
-        <div class="luck-meter">
-          <div style="font-size:12px;color:#cbd5e1;">Общая совместимость союза</div>
-          <div class="luck-score" id="synastryScore">88%</div>
-        </div>
-        <div id="synastryContent"></div>
-      </div>
-    </div>
-
-    <div class="screen" id="screen-profiles">
-      <div class="card">
-        <h2>🌍 Данные рождения</h2>
-        <div class="input-group">
-          <label>Имя человека</label>
-          <input type="text" id="pName" class="field" placeholder="Например: Александр">
-        </div>
-        <div class="row-2">
-          <div class="input-group">
-            <label>Дата рождения</label>
-            <input type="date" id="pDate" class="field" value="1995-05-15">
-          </div>
-          <div class="input-group">
-            <label>Время (часы:мин)</label>
-            <input type="time" id="pTime" class="field" value="12:30">
-          </div>
-        </div>
-        <div class="input-group">
-          <label>Страна и город рождения (поиск по всему миру)</label>
-          <input type="text" id="pCitySearch" class="field" placeholder="Москва, Берлин, Нью-Йорк..." oninput="searchCity(this.value)">
-          <div class="city-results" id="cityResults"></div>
-        </div>
-        <div class="row-3">
-          <div class="input-group">
-            <label>Широта</label>
-            <input type="number" step="0.01" id="pLat" class="field" value="55.75">
-          </div>
-          <div class="input-group">
-            <label>Долгота</label>
-            <input type="number" step="0.01" id="pLon" class="field" value="37.62">
-          </div>
-          <div class="input-group">
-            <label>UTC (+/-)</label>
-            <input type="number" step="0.5" id="pTz" class="field" value="3">
-          </div>
-        </div>
-        <button class="gold-btn" onclick="saveProfile()">✨ Рассчитать и сохранить</button>
-      </div>
-      <div class="card">
-        <h2>👥 Сохранённые карты</h2>
-        <div id="profilesList"></div>
-      </div>
+      <div id="interpretContent"></div>
     </div>
   </div>
 
-  <nav class="bottom-nav">
-    <button class="nav-item active" onclick="switchTab('chart', this)"><span class="nav-icon">🔮</span>Карта</button>
-    <button class="nav-item" onclick="switchTab('today', this)"><span class="nav-icon">🌙</span>Сегодня</button>
-    <button class="nav-item" onclick="switchTab('synastry', this)"><span class="nav-icon">💞</span>Союз</button>
-    <button class="nav-item" onclick="switchTab('profiles', this)"><span class="nav-icon">🌍</span>Данные</button>
-  </nav>
-    <script>
-    const SIGNS = [
-      { name: 'Овен', sym: '♈', el: 'Огонь', ruler: 'Марс', trait: 'решительность, лидерство и смелый напор' },
-      { name: 'Телец', sym: '♉', el: 'Земля', ruler: 'Венера', trait: 'практичность, упорство и тяга к комфорту' },
-      { name: 'Близнецы', sym: '♊', el: 'Воздух', ruler: 'Меркурий', trait: 'гибкость ума, общение и любознательность' },
-      { name: 'Рак', sym: '♋', el: 'Вода', ruler: 'Луна', trait: 'глубокая интуиция, забота и привязанность к дому' },
-      { name: 'Лев', sym: '♌', el: 'Огонь', ruler: 'Солнце', trait: 'яркость, щедрость, творчество и достоинство' },
-      { name: 'Дева', sym: '♍', el: 'Земля', ruler: 'Меркурий', trait: 'аналитический склад ума, порядок и мастерство' },
-      { name: 'Весы', sym: '♎', el: 'Воздух', ruler: 'Венера', trait: 'стремление к гармонии, дипломатия и чувство стиля' },
-      { name: 'Скорпион', sym: '♏', el: 'Вода', ruler: 'Плутон', trait: 'мощная воля, проницательность и умение возрождаться' },
-      { name: 'Стрелец', sym: '♐', el: 'Огонь', ruler: 'Юпитер', trait: 'масштабное мышление, тяга к знаниям и свободе' },
-      { name: 'Козерог', sym: '♑', el: 'Земля', ruler: 'Сатурн', trait: 'стратегия, дисциплина и достижение высоких целей' },
-      { name: 'Водолей', sym: '♒', el: 'Воздух', ruler: 'Уран', trait: 'независимость, оригинальные идеи и взгляд в будущее' },
-      { name: 'Рыбы', sym: '♓', el: 'Вода', ruler: 'Нептун', trait: 'тонкая чувствительность, воображение и мудрость' }
-    ];
+  <div class="screen" id="screen-today">
+    <div class="card">
+      <h2>🌙 Прогноз на сегодня</h2>
+      <div class="luck-meter">
+        <div style="font-size:12px;color:#cbd5e1;">Индекс гармонии и удачи дня</div>
+        <div class="luck-score" id="todayScore">84%</div>
+        <div style="font-size:12px;color:#fde68a;margin-top:4px;" id="moonPhaseText">Растущая Луна</div>
+      </div>
+      <div id="todayForecastContent"></div>
+    </div>
+  </div>
 
-    const OFFLINE_CITIES = [
-      { n: 'Россия, Москва', lat: 55.75, lon: 37.62, tz: 3 },
-      { n: 'Россия, Санкт-Петербург', lat: 59.93, lon: 30.33, tz: 3 },
-      { n: 'Россия, Воронеж', lat: 51.67, lon: 39.20, tz: 3 },
-      { n: 'Россия, Екатеринбург', lat: 56.84, lon: 60.60, tz: 5 },
-      { n: 'Россия, Новосибирск', lat: 55.00, lon: 82.93, tz: 7 },
-      { n: 'Беларусь, Минск', lat: 53.90, lon: 27.56, tz: 3 },
-      { n: 'Казахстан, Алматы', lat: 43.22, lon: 76.85, tz: 5 },
-      { n: 'Германия, Берлин', lat: 52.52, lon: 13.40, tz: 1 },
-      { n: 'Франция, Париж', lat: 48.85, lon: 2.35, tz: 1 },
-      { n: 'Великобритания, Лондон', lat: 51.50, lon: -0.12, tz: 0 },
-      { n: 'США, Нью-Йорк', lat: 40.71, lon: -74.00, tz: -5 },
-      { n: 'ОАЭ, Дубай', lat: 25.20, lon: 55.27, tz: 4 },
-      { n: 'Турция, Стамбул', lat: 41.00, lon: 28.97, tz: 3 },
-      { n: 'Япония, Токио', lat: 35.67, lon: 139.65, tz: 9 }
-    ];
+  <div class="screen" id="screen-synastry">
+    <div class="card">
+      <h2>💞 Совместимость (Синастрия)</h2>
+      <div class="input-group">
+        <label>Выберите партнёра из сохранённых профилей:</label>
+        <select id="partnerSelect" class="field" onchange="calcSynastry()"></select>
+        <button class="ghost-btn" onclick="switchTab('profiles')">➕ Добавить нового партнёра</button>
+      </div>
+      <div class="luck-meter">
+        <div style="font-size:12px;color:#cbd5e1;">Общая совместимость союза</div>
+        <div class="luck-score" id="synastryScore">88%</div>
+        <div style="font-size:12px;color:#fde68a;margin-top:4px;" id="synastryTag">Гармоничный союз</div>
+      </div>
+      <div id="synastryContent"></div>
+    </div>
+  </div>
 
-    let profiles = JSON.parse(localStorage.getItem('natal_profiles') || 'null') || [
-      { id: 1, name: 'Мой профиль', date: '1995-05-15', time: '12:30', city: 'Россия, Москва', lat: 55.75, lon: 37.62, tz: 3 },
-      { id: 2, name: 'Партнёр', date: '1997-09-22', time: '18:15', city: 'Россия, Санкт-Петербург', lat: 59.93, lon: 30.33, tz: 3 }
-    ];
-    let activeId = parseInt(localStorage.getItem('natal_active_id') || '1', 10);
-    let currentSubTab = 'personality';
-    let lastChartData = null;
-    let lastAdTime = 0;
-
-    function degToSign(deg) {
-      const norm = ((deg % 360) + 360) % 360;
-      const idx = Math.floor(norm / 30);
-      const d = Math.floor(norm % 30);
-      const m = Math.floor(((norm % 30) - d) * 60);
-      return { idx, sign: SIGNS[idx], degInSign: d, minInSign: m, fullDeg: norm };
-    }
-
-    function computeAstrology(dateStr, timeStr, lat, lon, tz) {
-      const [y, mo, d] = dateStr.split('-').map(Number);
-      const [h, mi] = timeStr.split(':').map(Number);
-      const utcMs = Date.UTC(y, mo - 1, d, h, mi) - tz * 3600000;
-      const dateObj = new Date(utcMs);
-
-      const bodies = [
-        { key: 'Sun', name: 'Солнце', sym: '☉' },
-        { key: 'Moon', name: 'Луна', sym: '☽' },
-        { key: 'Mercury', name: 'Меркурий', sym: '☿' },
-        { key: 'Venus', name: 'Венера', sym: '♀' },
-        { key: 'Mars', name: 'Марс', sym: '♂' },
-        { key: 'Jupiter', name: 'Юпитер', sym: '♃' },
-        { key: 'Saturn', name: 'Сатурн', sym: '♄' },
-        { key: 'Uranus', name: 'Уран', sym: '♅' },
-        { key: 'Neptune', name: 'Нептун', sym: '♆' },
-        { key: 'Pluto', name: 'Плутон', sym: '♇' }
-      ];
-
-      const planets = bodies.map(b => {
-        let lonDeg = 0;
-        if (typeof Astronomy !== 'undefined') {
-          if (b.key === 'Sun') lonDeg = Astronomy.SunPosition(dateObj).elon;
-          else if (b.key === 'Moon') lonDeg = Astronomy.EclipticGeoMoon(dateObj).lon;
-          else {
-            const vec = Astronomy.GeoVector(b.key, dateObj, true);
-            lonDeg = Astronomy.Ecliptic(vec).elon;
-          }
-        }
-        return { ...b, ...degToSign(lonDeg) };
-      });
-
-      const jd = utcMs / 86400000 + 2440587.5;
-      const T = (jd - 2451545.0) / 36525.0;
-      const rahuDeg = ((125.04452 - 1934.136261 * T) % 360 + 360) % 360;
-      const ketuDeg = (rahuDeg + 180) % 360;
-      const lilithDeg = ((83.35324 + 4069.01372 * T) % 360 + 360) % 360;
-
-      const gmst = (280.46061837 + 360.98564736629 * (jd - 2451545.0)) % 360;
-      const lst = ((gmst + lon) % 360 + 360) % 360;
-      const eps = 23.439291 * Math.PI / 180;
-      const ramc = lst * Math.PI / 180;
-      const phi = lat * Math.PI / 180;
-      const ascRad = Math.atan2(Math.cos(ramc), -(Math.sin(ramc) * Math.cos(eps) + Math.tan(phi) * Math.sin(eps)));
-      const ascDeg = ((ascRad * 180 / Math.PI) % 360 + 360) % 360;
-
-      return {
-        planets,
-        asc: degToSign(ascDeg),
-        rahu: degToSign(rahuDeg),
-        ketu: degToSign(ketuDeg),
-        lilith: degToSign(lilithDeg)
-      };
-    }
-          function updateTodayForecast(userChart) {
-      const now = new Date();
-      const todayStr = now.toISOString().slice(0, 10);
-      const tData = computeAstrology(todayStr, '12:00', 55.75, 37.62, 3);
-      const tMoon = tData.planets[1], tVen = tData.planets[3], tMars = tData.planets[4];
-
-      const diff = Math.abs(tMoon.fullDeg - userChart.planets[1].fullDeg);
-      const score = 74 + (Math.round(diff) % 23);
-      document.getElementById('todayScore').textContent = score + '%';
-      document.getElementById('moonPhaseText').textContent = `Транзитная Луна в знаке ${tMoon.sign.sym} ${tMoon.sign.name}`;
-
-      document.getElementById('todayForecastContent').innerHTML = `
-        <div class="planet-item"><div class="planet-head"><span class="planet-name">💰 Финансы и дела</span><span class="planet-sign">Венера в ${tVen.sign.name}</span></div><div class="planet-desc">Хорошее время для планирования бюджета и переговоров. Опирайтесь на ${tVen.sign.trait}.</div></div>
-        <div class="planet-item"><div class="planet-head"><span class="planet-name">❤️ Отношения и общение</span><span class="planet-sign">Луна в ${tMoon.sign.name}</span></div><div class="planet-desc">Эмоциональный фон дня настраивает на искренность. В диалогах поможет ${tMoon.sign.trait}.</div></div>
-        <div class="planet-item"><div class="planet-head"><span class="planet-name">⚡ Энергия и активность</span><span class="planet-sign">Марс в ${tMars.sign.name}</span></div><div class="planet-desc">Направляйте силы в конкретные задачи без суеты. Действуйте через ${tMars.sign.trait}.</div></div>
-      `;
-    }
-
-    function calcSynastry() {
-      const me = profiles.find(p => p.id === activeId) || profiles[0];
-      const partnerId = parseInt(document.getElementById('partnerSelect').value, 10);
-      const partner = profiles.find(p => p.id === partnerId) || profiles[0];
-
-      const c1 = computeAstrology(me.date, me.time, me.lat, me.lon, me.tz);
-      const c2 = computeAstrology(partner.date, partner.time, partner.lat, partner.lon, partner.tz);
-
-      const sunDiff = Math.abs(c1.planets[0].fullDeg - c2.planets[0].fullDeg);
-      const moonDiff = Math.abs(c1.planets[1].fullDeg - c2.planets[1].fullDeg);
-      const score = 72 + (Math.round(sunDiff + moonDiff) % 26);
-
-      document.getElementById('synastryScore').textContent = score + '%';
-      document.getElementById('synastryContent').innerHTML = `
-        <div class="planet-item"><div class="planet-head"><span class="planet-name">☉ Союз характеров</span><span class="planet-sign">${c1.planets[0].sign.name} + ${c2.planets[0].sign.name}</span></div><div class="planet-desc">Сочетание стихий (${c1.planets[0].sign.el} и ${c2.planets[0].sign.el}) формирует динамику ваших общих целей и взаимного уважения.</div></div>
-        <div class="planet-item"><div class="planet-head"><span class="planet-name">☽ Душевная близость</span><span class="planet-sign">${c1.planets[1].sign.name} + ${c2.planets[1].sign.name}</span></div><div class="planet-desc">В быту и доверии вы дополняете друг друга через ${c1.planets[1].sign.trait} и ${c2.planets[1].sign.trait}.</div></div>
-        <div class="planet-item"><div class="planet-head"><span class="planet-name">♀♂ Притяжение и страсть</span><span class="planet-sign">Венера и Марс</span></div><div class="planet-desc">Взаимодействие Венеры (${c1.planets[3].sign.name}) и Марса (${c2.planets[4].sign.name}) создаёт живой интерес и творческий импульс в паре.</div></div>
-      `;
-      }
-          let cityTimer = null;
-    function searchCity(q) {
-      const box = document.getElementById('cityResults');
-      if (!q || q.trim().length < 2) { box.style.display = 'none'; return; }
-      const query = q.trim().toLowerCase();
-      const localMatches = OFFLINE_CITIES.filter(c => c.n.toLowerCase().includes(query));
-      renderCityList(localMatches);
-
-      clearTimeout(cityTimer);
-      cityTimer = setTimeout(() => {
-        fetch('https://openstreetmap.org' + encodeURIComponent(q))
-          .then(r => r.json())
-          .then(arr => {
-            if (!arr || !arr.length) return;
-            const online = arr.map(item => {
-              const lon = parseFloat(item.lon);
-              return { n: item.display_name.split(',').slice(0, 3).join(','), lat: parseFloat(item.lat), lon, tz: Math.round(lon / 15) };
-            });
-            renderCityList(online);
-          }).catch(() => {});
-      }, 450);
-    }
-
-    function renderCityList(list) {
-      const box = document.getElementById('cityResults');
-      if (!list.length) { box.style.display = 'none'; return; }
-      box.innerHTML = list.map(c => `<div class="city-opt" onclick="selectCity('${c.n.replace(/'/g, '')}', ${c.lat.toFixed(2)}, ${c.lon.toFixed(2)}, ${c.tz})">${c.n}</div>`).join('');
-      box.style.display = 'block';
-    }
-
-    function selectCity(name, lat, lon, tz) {
-      document.getElementById('pCitySearch').value = name;
-      document.getElementById('pLat').value = lat;
-      document.getElementById('pLon').value = lon;
-      document.getElementById('pTz').value = tz;
-      document.getElementById('cityResults').style.display = 'none';
-    }
-
-    function saveProfile() {
-      const name = document.getElementById('pName').value.trim() || 'Новый профиль';
-      const date = document.getElementById('pDate').value || '1995-05-15';
-      const time = document.getElementById('pTime').value || '12:00';
-      const city = document.getElementById('pCitySearch').value.trim() || 'Выбранные координаты';
-      const lat = parseFloat(document.getElementById('pLat').value) || 55.75;
-      const lon = parseFloat(document.getElementById('pLon').value) || 37.62;
-      const tz = parseFloat(document.getElementById('pTz').value) || 3;
-
-      const newId = Date.now();
-      profiles.push({ id: newId, name, date, time, city, lat, lon, tz });
-      activeId = newId;
-      localStorage.setItem('natal_profiles', JSON.stringify(profiles));
-      localStorage.setItem('natal_active_id', String(activeId));
-      refreshAll();
-      switchTab('chart', document.querySelectorAll('.nav-item')[0]);
-    }
-
-    function selectProfile(id) {
-      activeId = id;
-      localStorage.setItem('natal_active_id', String(activeId));
-      refreshAll();
-    }
-
-    function refreshAll() {
-      const current = profiles.find(p => p.id === activeId) || profiles[0];
-      document.getElementById('activeUserBadge').textContent = '👤 ' + current.name;
-      document.getElementById('chartOwnerTitle').textContent = `${current.name} • ${current.date}`;
-
-      lastChartData = computeAstrology(current.date, current.time, current.lat, current.lon, current.tz);
-      drawWheel(lastChartData);
-      renderInterpretation();
-      updateTodayForecast(lastChartData);
-
-      const sel = document.getElementById('partnerSelect');
-      sel.innerHTML = profiles.map(p => `<option value="${p.id}" ${p.id !== current.id ? 'selected' : ''}>${p.name} (${p.date})</option>`).join('');
-      calcSynastry();
-
-      document.getElementById('profilesList').innerHTML = profiles.map(p => `
-        <div class="profile-card ${p.id === activeId ? 'selected' : ''}" onclick="selectProfile(${p.id})">
-          <div><div style="font-weight:700;color:#fde68a;">${p.name}</div><div style="font-size:12px;color:#94a3b8;">${p.date} в ${p.time} • ${p.city}</div></div>
-          <div style="font-size:12px;color:#fbbf24;">${p.id === activeId ? 'Активен ✓' : 'Выбрать'}</div>
+  <div class="screen" id="screen-profiles">
+    <div class="card">
+      <h2>🌍 Данные рождения</h2>
+      <div class="input-group">
+        <label>Имя человека</label>
+        <input type="text" id="pName" class="field" placeholder="Например: Олег или Анна">
+      </div>
+      <div class="row-2">
+        <div class="input-group">
+          <label>Дата (День / Месяц / Год)</label>
+          <div class="date-grid">
+            <select id="pDay" class="field"></select>
+            <select id="pMonth" class="field"></select>
+            <select id="pYear" class="field"></select>
+          </div>
         </div>
-      `).join('');
-    }
+        <div class="input-group">
+          <label>Время (ЧЧ : ММ)</label>
+          <div class="time-grid">
+            <select id="pHour" class="field"></select>
+            <select id="pMin" class="field"></select>
+          </div>
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Город рождения (начните вводить и выберите из списка)</label>
+        <input type="text" id="pCitySearch" class="field" placeholder="Воронеж, Москва, Андижан, Ташкент..." oninput="searchCity(this.value)">
+        <div class="city-results" id="cityResults"></div>
+      </div>
+      <div class="row-3">
+        <div class="input-group">
+          <label>Широта</label>
+          <input type="number" step="0.01" id="pLat" class="field" value="55.75">
+        </div>
+        <div class="input-group">
+          <label>Долгота</label>
+          <input type="number" step="0.01" id="pLon" class="field" value="37.62">
+        </div>
+        <div class="input-group">
+          <label>UTC (+/-)</label>
+          <input type="number" step="0.5" id="pTz" class="field" value="3">
+        </div>
+      </div>
+      <button class="gold-btn" onclick="saveProfile()">✨ Рассчитать и сохранить</button>
+    </div>
+    <div class="card">
+      <h2>👥 Сохранённые карты</h2>
+      <div id="profilesList"></div>
+    </div>
+  </div>
+</div>
 
-    function switchTab(tab, btn) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.getElementById('screen-' + tab).classList.add('active');
-      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-    }
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="switchTab('chart', this)"><span class="nav-icon">🔮</span>Карта</button>
+  <button class="nav-item" onclick="switchTab('today', this)"><span class="nav-icon">🌙</span>Сегодня</button>
+  <button class="nav-item" onclick="switchTab('synastry', this)"><span class="nav-icon">💞</span>Союз</button>
+  <button class="nav-item" onclick="switchTab('profiles', this)"><span class="nav-icon">🌍</span>Данные</button>
+              </nav>
+  <script>
+const SIGNS = [
+  { name: 'Овен', sym: '♈', el: 'Огонь', ruler: 'Марс', trait: 'решительность, лидерство, прямота и мощный напор' },
+  { name: 'Телец', sym: '♉', el: 'Земля', ruler: 'Венера', trait: 'практичность, упорство, верность и тяга к комфорту' },
+  { name: 'Близнецы', sym: '♊', el: 'Воздух', ruler: 'Меркурий', trait: 'гибкость ума, общение, любознательность и скорость' },
+  { name: 'Рак', sym: '♋', el: 'Вода', ruler: 'Луна', trait: 'глубокая интуиция, забота, защита близких и память' },
+  { name: 'Лев', sym: '♌', el: 'Огонь', ruler: 'Солнце', trait: 'яркость, щедрость, творчество и чувство достоинства' },
+  { name: 'Дева', sym: '♍', el: 'Земля', ruler: 'Меркурий', trait: 'аналитический ум, порядок, внимание к деталям и польза' },
+  { name: 'Весы', sym: '♎', el: 'Воздух', ruler: 'Венера', trait: 'стремление к гармонии, дипломатия и чувство стиля' },
+  { name: 'Скорпион', sym: '♏', el: 'Вода', ruler: 'Плутон', trait: 'мощная воля, проницательность, страсть и умение возрождаться' },
+  { name: 'Стрелец', sym: '♐', el: 'Огонь', ruler: 'Юпитер', trait: 'масштабное мышление, честность, тяга к свободе и росту' },
+  { name: 'Козерог', sym: '♑', el: 'Земля', ruler: 'Сатурн', trait: 'стратегия, дисциплина, выносливость и достижение вершин' },
+  { name: 'Водолей', sym: '♒', el: 'Воздух', ruler: 'Уран', trait: 'независимость, оригинальные идеи, дружба и взгляд в будущее' },
+  { name: 'Рыбы', sym: '♓', el: 'Вода', ruler: 'Нептун', trait: 'тонкая чувствительность, воображение, эмпатия и мудрость' }
+];
 
-    function saveChartImage() {
-      const src = document.getElementById('natalCanvas');
-      const current = profiles.find(p => p.id === activeId) || profiles[0];
-      const out = document.createElement('canvas');
-      out.width = 680; out.height = 760;
-      const ctx = out.getContext('2d');
-      ctx.fillStyle = '#070b24';
-      ctx.fillRect(0, 0, 680, 760);
-      ctx.fillStyle = '#fbbf24';
-      ctx.font = 'bold 26px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(`НаталПро • ${current.name}`, 340, 48);
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = '18px sans-serif';
-      ctx.fillText(`${current.date} ${current.time} • ${current.city}`, 340, 82);
-      ctx.drawImage(src, 40, 110, 600, 600);
-      const dataUrl = out.toDataURL('image/png');
+const OFFLINE_CITIES = [
+  { n: 'Россия, Москва', lat: 55.75, lon: 37.62, tz: 3 },
+  { n: 'Россия, Санкт-Петербург', lat: 59.93, lon: 30.33, tz: 3 },
+  { n: 'Россия, Воронеж', lat: 51.67, lon: 39.20, tz: 3 },
+  { n: 'Россия, Екатеринбург', lat: 56.84, lon: 60.60, tz: 5 },
+  { n: 'Россия, Новосибирск', lat: 55.00, lon: 82.93, tz: 7 },
+  { n: 'Россия, Казань', lat: 55.79, lon: 49.12, tz: 3 },
+  { n: 'Россия, Нижний Новгород', lat: 56.32, lon: 44.00, tz: 3 },
+  { n: 'Россия, Челябинск', lat: 55.16, lon: 61.40, tz: 5 },
+  { n: 'Россия, Самара', lat: 53.20, lon: 50.15, tz: 4 },
+  { n: 'Россия, Ростов-на-Дону', lat: 47.23, lon: 39.70, tz: 3 },
+  { n: 'Россия, Уфа', lat: 54.73, lon: 55.95, tz: 5 },
+  { n: 'Россия, Красноярск', lat: 56.01, lon: 92.85, tz: 7 },
+  { n: 'Россия, Пермь', lat: 58.01, lon: 56.25, tz: 5 },
+  { n: 'Россия, Волгоград', lat: 48.70, lon: 44.51, tz: 3 },
+  { n: 'Россия, Краснодар', lat: 45.03, lon: 38.97, tz: 3 },
+  { n: 'Узбекистан, Ташкент', lat: 41.30, lon: 69.24, tz: 5 },
+  { n: 'Узбекистан, Андижан', lat: 40.78, lon: 72.34, tz: 5 },
+  { n: 'Узбекистан, Самарканд', lat: 39.65, lon: 66.96, tz: 5 },
+  { n: 'Узбекистан, Бухара', lat: 39.77, lon: 64.42, tz: 5 },
+  { n: 'Узбекистан, Наманган', lat: 41.00, lon: 71.67, tz: 5 },
+  { n: 'Узбекистан, Фергана', lat: 40.38, lon: 71.78, tz: 5 },
+  { n: 'Казахстан, Алматы', lat: 43.22, lon: 76.85, tz: 5 },
+  { n: 'Казахстан, Астана', lat: 51.16, lon: 71.47, tz: 5 },
+  { n: 'Казахстан, Шымкент', lat: 42.34, lon: 69.59, tz: 5 },
+  { n: 'Кыргызстан, Бишкек', lat: 42.87, lon: 74.59, tz: 6 },
+  { n: 'Таджикистан, Душанбе', lat: 38.56, lon: 68.78, tz: 5 },
+  { n: 'Беларусь, Минск', lat: 53.90, lon: 27.56, tz: 3 },
+  { n: 'Армения, Ереван', lat: 40.18, lon: 44.51, tz: 4 },
+  { n: 'Грузия, Тбилиси', lat: 41.71, lon: 44.82, tz: 4 },
+  { n: 'Азербайджан, Баку', lat: 40.40, lon: 49.86, tz: 4 },
+  { n: 'Молдова, Кишинёв', lat: 47.01, lon: 28.86, tz: 2 },
+  { n: 'Германия, Берлин', lat: 52.52, lon: 13.40, tz: 1 },
+  { n: 'Франция, Париж', lat: 48.85, lon: 2.35, tz: 1 },
+  { n: 'Великобритания, Лондон', lat: 51.50, lon: -0.12, tz: 0 },
+  { n: 'США, Нью-Йорк', lat: 40.71, lon: -74.00, tz: -5 },
+  { n: 'ОАЭ, Дубай', lat: 25.20, lon: 55.27, tz: 4 },
+  { n: 'Турция, Стамбул', lat: 41.00, lon: 28.97, tz: 3 }
+];
 
-      const now = Date.now();
-      if (window.Android && typeof window.Android.showInterstitial === 'function' && (now - lastAdTime > 60000)) {
-        lastAdTime = now;
-        window.Android.showInterstitial();
-        setTimeout(() => downloadUrl(dataUrl), 600);
-      } else {
-        downloadUrl(dataUrl);
+let profiles = JSON.parse(localStorage.getItem('natal_profiles') || 'null') || [
+  { id: 1, name: 'Мой профиль', date: '1994-03-08', time: '00:06', city: 'Узбекистан, Андижан', lat: 40.78, lon: 72.34, tz: 5 },
+  { id: 2, name: 'Партнёр', date: '1997-09-22', time: '18:15', city: 'Россия, Воронеж', lat: 51.67, lon: 39.20, tz: 3 }
+];
+let activeId = parseInt(localStorage.getItem('natal_active_id') || '1', 10);
+let currentSubTab = 'personality';
+let lastChartData = null;
+let lastAdTime = 0;
+
+function initDateSelectors() {
+  const months = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  const dSel = document.getElementById('pDay');
+  const mSel = document.getElementById('pMonth');
+  const ySel = document.getElementById('pYear');
+  const hSel = document.getElementById('pHour');
+  const minSel = document.getElementById('pMin');
+
+  for (let i = 1; i <= 31; i++) dSel.innerHTML += `<option value="${String(i).padStart(2,'0')}">${i}</option>`;
+  months.forEach((m, idx) => mSel.innerHTML += `<option value="${String(idx+1).padStart(2,'0')}">${m}</option>`);
+  for (let y = 2026; y >= 1935; y--) ySel.innerHTML += `<option value="${y}">${y}</option>`;
+  for (let h = 0; h < 24; h++) hSel.innerHTML += `<option value="${String(h).padStart(2,'0')}">${String(h).padStart(2,'0')}</option>`;
+  for (let m = 0; m < 60; m++) minSel.innerHTML += `<option value="${String(m).padStart(2,'0')}">${String(m).padStart(2,'0')}</option>`;
+
+  ySel.value = '1994'; mSel.value = '03'; dSel.value = '08';
+  hSel.value = '12'; minSel.value = '00';
+}
+    function degToSign(deg) {
+  const norm = ((deg % 360) + 360) % 360;
+  const idx = Math.floor(norm / 30);
+  const d = Math.floor(norm % 30);
+  const m = Math.floor(((norm % 30) - d) * 60);
+  return { idx, sign: SIGNS[idx], d, m, fullDeg: norm };
+}
+
+function computeAstrology(dateStr, timeStr, lat, lon, tz) {
+  const [y, mo, d] = dateStr.split('-').map(Number);
+  const [h, mi] = timeStr.split(':').map(Number);
+  const utcMs = Date.UTC(y, mo - 1, d, h, mi) - tz * 3600000;
+  const dateObj = new Date(utcMs);
+
+  const bodies = [
+    { key: 'Sun', name: 'Солнце', sym: '☉', color: '#fbbf24' },
+    { key: 'Moon', name: 'Луна', sym: '☽', color: '#e2e8f0' },
+    { key: 'Mercury', name: 'Меркурий', sym: '☿', color: '#38bdf8' },
+    { key: 'Venus', name: 'Венера', sym: '♀', color: '#f472b6' },
+    { key: 'Mars', name: 'Марс', sym: '♂', color: '#f87171' },
+    { key: 'Jupiter', name: 'Юпитер', sym: '♃', color: '#fb923c' },
+    { key: 'Saturn', name: 'Сатурн', sym: '♄', color: '#94a3b8' },
+    { key: 'Uranus', name: 'Уран', sym: '♅', color: '#22d3ee' },
+    { key: 'Neptune', name: 'Нептун', sym: '♆', color: '#818cf8' },
+    { key: 'Pluto', name: 'Плутон', sym: '♇', color: '#c084fc' }
+  ];
+
+  const planets = bodies.map(b => {
+    let lonDeg = 0;
+    if (typeof Astronomy !== 'undefined') {
+      if (b.key === 'Sun') lonDeg = Astronomy.SunPosition(dateObj).elon;
+      else if (b.key === 'Moon') lonDeg = Astronomy.EclipticGeoMoon(dateObj).lon;
+      else {
+        const vec = Astronomy.GeoVector(b.key, dateObj, true);
+        lonDeg = Astronomy.Ecliptic(vec).elon;
       }
     }
+    return { ...b, ...degToSign(lonDeg) };
+  });
 
-    function downloadUrl(url) {
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'natal_chart_' + Date.now() + '.png';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+  const jd = utcMs / 86400000 + 2440587.5;
+  const T = (jd - 2451545.0) / 36525.0;
+  const rahuDeg = ((125.04452 - 1934.136261 * T) % 360 + 360) % 360;
+  const ketuDeg = (rahuDeg + 180) % 360;
+  const lilithDeg = ((83.35324 + 4069.01372 * T) % 360 + 360) % 360;
+
+  const gmst = (280.46061837 + 360.98564736629 * (jd - 2451545.0)) % 360;
+  const lst = ((gmst + lon) % 360 + 360) % 360;
+  const eps = 23.439291 * Math.PI / 180;
+  const ramc = lst * Math.PI / 180;
+  const phi = lat * Math.PI / 180;
+  const ascRad = Math.atan2(Math.cos(ramc), -(Math.sin(ramc) * Math.cos(eps) + Math.tan(phi) * Math.sin(eps)));
+  const ascDeg = ((ascRad * 180 / Math.PI) % 360 + 360) % 360;
+
+  return {
+    planets,
+    asc: degToSign(ascDeg),
+    rahu: degToSign(rahuDeg),
+    ketu: degToSign(ketuDeg),
+    lilith: degToSign(lilithDeg)
+  };
+}
+
+function drawWheel(data) {
+  const canvas = document.getElementById('natalCanvas');
+  if (!canvas || !data) return;
+  const ctx = canvas.getContext('2d');
+  const cx = 300, cy = 300;
+  ctx.clearRect(0, 0, 600, 600);
+
+  const rOuter = 285, rSign = 235, rHouse = 195, rAspect = 140;
+  const ascOffset = data.asc.fullDeg;
+
+  function toCanvasAngle(astroDeg) {
+    return Math.PI - ((astroDeg - ascOffset) * Math.PI / 180);
+  }
+
+  // Внешние кольца
+  ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx, cy, rOuter, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, rSign, 0, Math.PI * 2); ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.arc(cx, cy, rHouse, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, rAspect, 0, Math.PI * 2); ctx.stroke();
+
+  // Знаки зодиака
+  for (let i = 0; i < 12; i++) {
+    const startDeg = i * 30;
+    const a1 = toCanvasAngle(startDeg);
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.3)';
+    ctx.beginPath();
+    ctx.moveTo(cx + rSign * Math.cos(a1), cy + rSign * Math.sin(a1));
+    ctx.lineTo(cx + rOuter * Math.cos(a1), cy + rOuter * Math.sin(a1));
+    ctx.stroke();
+
+    const midA = toCanvasAngle(startDeg + 15);
+    const tx = cx + ((rOuter + rSign) / 2) * Math.cos(midA);
+    const ty = cy + ((rOuter + rSign) / 2) * Math.sin(midA);
+    ctx.fillStyle = '#fde68a';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(SIGNS[i].sym, tx, ty);
+  }
+
+  // Сетка 12 домов (равнодомная от Асцендента)
+  for (let h = 0; h < 12; h++) {
+    const hDeg = ascOffset + h * 30;
+    const ha = toCanvasAngle(hDeg);
+    ctx.strokeStyle = h === 0 || h === 9 ? 'rgba(251, 191, 36, 0.7)' : 'rgba(148, 163, 184, 0.22)';
+    ctx.lineWidth = h === 0 || h === 9 ? 2 : 1;
+    ctx.beginPath();
+    ctx.moveTo(cx + rAspect * Math.cos(ha), cy + rAspect * Math.sin(ha));
+    ctx.lineTo(cx + rSign * Math.cos(ha), cy + rSign * Math.sin(ha));
+    ctx.stroke();
+
+    const numA = toCanvasAngle(hDeg + 15);
+    ctx.fillStyle = 'rgba(203, 213, 225, 0.65)';
+    ctx.font = '12px sans-serif';
+    ctx.fillText(String(h + 1), cx + (rAspect + 16) * Math.cos(numA), cy + (rAspect + 16) * Math.sin(numA));
+  }
+
+  // Аспекты между планетами
+  for (let i = 0; i < data.planets.length; i++) {
+    for (let j = i + 1; j < data.planets.length; j++) {
+      let diff = Math.abs(data.planets[i].fullDeg - data.planets[j].fullDeg);
+      if (diff > 180) diff = 360 - diff;
+      let color = null;
+      if (Math.abs(diff - 120) <= 6 || Math.abs(diff - 60) <= 5) color = 'rgba(52, 211, 153, 0.45)';
+      else if (Math.abs(diff - 90) <= 6 || Math.abs(diff - 180) <= 6) color = 'rgba(248, 113, 113, 0.45)';
+      else if (diff <= 6) color = 'rgba(251, 191, 36, 0.55)';
+
+      if (color) {
+        const a1 = toCanvasAngle(data.planets[i].fullDeg);
+        const a2 = toCanvasAngle(data.planets[j].fullDeg);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(cx + rAspect * Math.cos(a1), cy + rAspect * Math.sin(a1));
+        ctx.lineTo(cx + rAspect * Math.cos(a2), cy + rAspect * Math.sin(a2));
+        ctx.stroke();
+      }
     }
+  }
 
-    window.addEventListener('DOMContentLoaded', refreshAll);
-  </script>
+  // Планеты
+  data.planets.forEach((p, idx) => {
+    const pa = toCanvasAngle(p.fullDeg);
+    const rPos = rSign - 24 - (idx % 2) * 18;
+    const px = cx + rPos * Math.cos(pa);
+    const py = cy + rPos * Math.sin(pa);
+
+    ctx.fillStyle = '#090d24';
+    ctx.beginPath(); ctx.arc(px, py, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = p.color;
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText(p.sym, px, py);
+  });
+
+  // Метка ASC
+  ctx.fillStyle = '#fbbf24';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('ASC', cx - rSign + 22, cy - 10);
+    }
+    function setInterpretTab(tab, btn) {
+  currentSubTab = tab;
+  document.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderInterpretation();
+}
+
+function renderInterpretation() {
+  if (!lastChartData) return;
+  const d = lastChartData;
+  const sun = d.planets[0], moon = d.planets[1], merc = d.planets[2], venus = d.planets[3], mars = d.planets[4], jup = d.planets[5], sat = d.planets[6];
+  const box = document.getElementById('interpretContent');
+
+  if (currentSubTab === 'personality') {
+    box.innerHTML = `
+      <div class="planet-item">
+        <div class="planet-head"><span class="planet-name">☉ Солнце — Ваше Ядро и Эго</span><span class="planet-sign">${sun.sign.sym} ${sun.sign.name} ${sun.d}°</span></div>
+        <div class="planet-desc">Ваша главная жизненная батарейка и характер строится через <b>${sun.sign.name}</b> (стихия: ${sun.sign.el}). В жизни вами движет ${sun.sign.trait}. Вы раскрываетесь на максимум, когда не подстраиваетесь под чужие ожидания, а действуете смело по своей природе.</div>
+      </div>
+      <div class="planet-item">
+        <div class="planet-head"><span class="planet-name">☽ Луна — Душа, Эмоции и Быт</span><span class="planet-sign">${moon.sign.sym} ${moon.sign.name} ${moon.d}°</span></div>
+        <div class="planet-desc">То, что скрыто внутри и нужно для душевного покоя. Луна в знаке <b>${moon.sign.name}</b> говорит, что вы остро чувствуете атмосферу вокруг и восстанавливаете силы через ${moon.sign.trait}. В близких отношениях вам жизненно важны доверие и эмоциональная безопасность.</div>
+      </div>
+      <div class="planet-item">
+        <div class="planet-head"><span class="planet-name">⬆️ Асцендент (ASC) — Первое впечатление</span><span class="planet-sign">${d.asc.sign.sym} ${d.asc.sign.name} ${d.asc.d}°</span></div>
+        <div class="planet-desc">Так вас считывают незнакомые люди при первой встрече. Асцендент в знаке <b>${d.asc.sign.name}</b> наделяет вас внешней подачей, в которой сразу чувствуется ${d.asc.sign.trait}.</div>
+      </div>
+      <div class="planet-item">
+        <div class="planet-head"><span class="planet-name">☿ Меркурий — Мышление и Речь</span><span class="planet-sign">${merc.sign.sym} ${merc.sign.name} ${merc.d}°</span></div>
+        <div class="planet-desc">Отвечает за то, как вы принимаете решения, учитесь и договариваетесь. В знаке <b>${merc.sign.name}</b> ваш ум опирается на ${merc.sign.trait}.</div>
+      </div>
+    `;
+  } else if (currentSubTab === 'karma') {
+    box.innerHTML = `
+      <div class="planet-item">
+        <div class="planet-head"><span class="planet-name">☊ Северный Узел (Раху) — Вектор Роста</span><span class="planet-sign">${d.rahu.sign.sym} ${d.rahu.sign.name} ${d.rahu.d}°</span></div>
+        <div class="planet-desc">Главная задача души в этой жизни. Чтобы выходить на новый уровень удачи и реализации, вам важно сознательно нарабатывать качества знака <b>${d.rahu.sign.name}</b>: ${d.rahu.sign.trait}. Чем смелее вы идёте в эту сферу, тем сильнее поддерживает судьба.</div>
+      </div>
+      <div class="planet-item">
+        <div class="planet-head"><span class="planet-name">☋ Южный Узел (Кету) — Опыт Прошлого</span><span class="planet-sign">${d.ketu.sign.sym} ${d.ketu.sign.name} ${d.ketu.d}°</span></div>
+        <div class="planet-desc">Ваш врождённый багаж талантов из прошлого. Навыки знака <b>${d.ketu.sign.name}</b> даются вам легко на автомате, но застревать только в привычной зоне комфорта нельзя — это тормозит развитие.</div>
+      </div>
+      <div class="planet-item">
+        <div class="planet-head"><span class="planet-name">⚸ Чёрная Луна (Лилит) — Искушения</span><span class="planet-sign">${d.lilith.sign.sym} ${d.lilith.sign.name} ${d.lilith.d}°</span></div>
+        <div class="planet-desc">Точка эмоциональных проверок и крайностей. В знаке <b>${d.lilith.sign.name}</b> важно не впадать в иллюзии и крайности, а сохранять трезвый баланс.</div>
+      </div>
+    `;
+  } else if (currentSubTab === 'money') {
+    box.innerHTML = `
+      <div class="planet-item">
+        <div class="planet-head"><span class="planet-name">♀ Венера — Любовь, Вкус и Деньги</span><span class="planet-sign">${venus.sign.sym} ${venus.sign.name} ${venus.d}°</span></div>
+        <div class="planet-desc">Показывает, как вы любите и как притягиваете финансы. С Венерой в знаке <b>${venus.sign.name}</b> в отношениях и деньгах для вас решающую роль играет ${venus.sign.trait}. Крупные покупки и финансовые потоки лучше всего идут через то, что приносит искреннее удовольствие.</div>
+      </div>
+      <div class="planet-item">
+        <div class="planet-head"><span class="planet-name">♂ Марс — Действие, Страсть и Бизнес</span><span class="planet-sign">${mars.sign.sym} ${mars.sign.name} ${mars.d}°</span></div>
+        <div class="planet-desc">Ваша пробивная сила, сексуальный темперамент и умение зарабатывать активным трудом. Марс в знаке <b>${mars.sign.name}</b> даёт стиль действий, где главные козыри — это ${mars.sign.trait}.</div>
+      </div>
+      <div class="planet-item">
+        <div class="planet-head"><span class="planet-name">♃ Юпитер — Большая Удача и Масштаб</span><span class="planet-sign">${jup.sign.sym} ${jup.sign.name} ${jup.d}°</span></div>
+        <div class="planet-desc">Указывает, где вас ждёт социальный успех, авторитет и расширение возможностей. В знаке <b>${jup.sign.name}</b> удача приходит через ${jup.sign.trait}.</div>
+      </div>
+    `;
+  } else {
+    box.innerHTML = `
+      <div class="planet-item">
+        <div class="planet-head"><span class="planet-name">♄ Сатурн — Главные Уроки и Фундамент</span><span class="planet-sign">${sat.sign.sym} ${sat.sign.name} ${sat.d}°</span></div>
+        <div class="planet-desc">Сатурн проверяет на прочность и награждает за терпение. В знаке <b>${sat.sign.name}</b> ваши главные победы строятся на зрелости, ответственности и способности доводить начатое до конца.</div>
+      </div>
+      <div class="planet-item">
+        <div class="planet-head"><span class="planet-name">🚀 Стратегия на ближайший период</span><span class="planet-sign">Личный вектор</span></div>
+        <div class="planet-desc">Опирайтесь на сильную связку вашего Солнца (<b>${sun.sign.name}</b>) и Юпитера (<b>${jup.sign.name}</b>). Сейчас лучшее время для проектов, где можно проявить инициативу, укрепить личный авторитет и избавиться от всего, что тянет назад.</div>
+      </div>
+    `;
+  }
+}
+
+function updateTodayForecast(userChart) {
+  const now = new Date();
+  const todayStr = now.toISOString().slice(0, 10);
+  const tData = computeAstrology(todayStr, '12:00', 55.75, 37.62, 3);
+  const tMoon = tData.planets[1], tVen = tData.planets[3], tMars = tData.planets[4];
+
+  const diff = Math.abs(tMoon.fullDeg - userChart.planets[1].fullDeg);
+  const score = 72 + (Math.round(diff) % 25);
+  document.getElementById('todayScore').textContent = score + '%';
+  document.getElementById('moonPhaseText').textContent = `Транзитная Луна в знаке ${tMoon.sign.sym} ${tMoon.sign.name} (${tMoon.d}°)`;
+
+  document.getElementById('todayForecastContent').innerHTML = `
+    <div class="planet-item">
+      <div class="planet-head"><span class="planet-name">💼 Финансы и дела</span><span class="planet-sign">${tVen.sign.sym} Венера в ${tVen.sign.name}</span></div>
+      <div class="planet-desc">Сегодня хорошо решать практические вопросы, обсуждать условия сделок и наводить порядок в бюджете. Избегайте спонтанных трат на эмоциях.</div>
+    </div>
+    <div class="planet-item">
+      <div class="planet-head"><span class="planet-name">💬 Отношения и общение</span><span class="planet-sign">${tMoon.sign.sym} Луна в ${tMoon.sign.name}</span></div>
+      <div class="planet-desc">Эмоциональный фон настроен на ${tMoon.sign.trait}. Отличный день для честных разговоров с близкими и восстановления душевного равновесия.</div>
+    </div>
+    <div class="planet-item">
+      <div class="planet-head"><span class="planet-name">⚡ Энергия и активность</span><span class="planet-sign">${tMars.sign.sym} Марс в ${tMars.sign.name}</span></div>
+      <div class="planet-desc">Физический тонус и инициатива идут через энергию знака <b>${tMars.sign.name}</b>. Направьте силы в конкретную задачу или спорт.</div>
+    </div>
+  `;
+    }
+    function aspectScore(deg1, deg2) {
+  let diff = Math.abs(deg1 - deg2);
+  if (diff > 180) diff = 360 - diff;
+  if (diff <= 8) return { score: 94, type: 'Соединение (0°)', desc: 'мощное притяжение и полное слияние энергий' };
+  if (Math.abs(diff - 120) <= 8) return { score: 96, type: 'Трин (120°)', desc: 'естественная гармония, поддержка и лёгкость без лишних слов' };
+  if (Math.abs(diff - 60) <= 7) return { score: 88, type: 'Секстиль (60°)', desc: 'взаимный интерес, дружба и общие возможности' };
+  if (Math.abs(diff - 90) <= 7) return { score: 62, type: 'Квадратура (90°)', desc: 'сильная искра и страсть, но возможны споры за лидерство' };
+  if (Math.abs(diff - 180) <= 8) return { score: 70, type: 'Оппозиция (180°)', desc: 'притяжение противоположностей — вы дополняете друг друга, если умеете уступать' };
+  return { score: 78, type: 'Нейтральный аспект', desc: 'ровное, спокойное взаимодействие без резких перепадов' };
+}
+
+function calcSynastry() {
+  const me = profiles.find(p => p.id === activeId) || profiles[0];
+  const partnerId = parseInt(document.getElementById('partnerSelect').value, 10);
+  const partner = profiles.find(p => p.id === partnerId) || profiles[0];
+
+  const c1 = computeAstrology(me.date, me.time, me.lat, me.lon, me.tz);
+  const c2 = computeAstrology(partner.date, partner.time, partner.lat, partner.lon, partner.tz);
+
+  const loveAsp = aspectScore(c1.planets[3].fullDeg, c2.planets[4].fullDeg); // Венера + Марс
+  const soulAsp = aspectScore(c1.planets[1].fullDeg, c2.planets[1].fullDeg); // Луна + Луна
+  const mindAsp = aspectScore(c1.planets[2].fullDeg, c2.planets[2].fullDeg); // Меркурий + Меркурий
+  const egoAsp  = aspectScore(c1.planets[0].fullDeg, c2.planets[0].fullDeg); // Солнце + Солнце
+
+  const total = Math.round((loveAsp.score * 0.3 + soulAsp.score * 0.3 + mindAsp.score * 0.2 + egoAsp.score * 0.2));
+
+  document.getElementById('synastryScore').textContent = total + '%';
+  let tag = 'Крепкий и перспективный союз';
+  if (total >= 88) tag = '🔥 Редкая кармическая и душевная гармония';
+  else if (total >= 78) tag = '✨ Надёжный союз с сильным притяжением';
+  else tag = '⚡ Союз-рост: страсть через притирку характеров';
+  document.getElementById('synastryTag').textContent = tag;
+
+  let verdict = '';
+  if (total >= 85) {
+    verdict = `Союз <b>${me.name}</b> и <b>${partner.name}</b> набрал <b>${total}%</b> — это высокий показатель. Вы легко чувствуете настроение друг друга, быстро находите общий язык в быту и усиливаете друг друга в делах.`;
+  } else if (total >= 75) {
+    verdict = `Союз <b>${me.name}</b> и <b>${partner.name}</b> набрал <b>${total}%</b>. Между вами есть живая химия и общие ценности, а небольшие разногласия легко решаются открытым диалогом.`;
+  } else {
+    verdict = `Союз <b>${me.name}</b> и <b>${partner.name}</b> набрал <b>${total}%</b>. Это яркая пара с сильной эмоциональной динамикой: чтобы избежать борьбы за правоту, важно давать друг другу личное пространство.`;
+  }
+
+  document.getElementById('synastryContent').innerHTML = `
+    <div class="summary-verdict">${verdict}</div>
+    <div class="syn-bars">
+      <div class="syn-box">
+        <div class="syn-box-top"><span>❤️ Любовь и страсть</span><span style="color:#fbbf24">${loveAsp.score}%</span></div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${loveAsp.score}%"></div></div>
+      </div>
+      <div class="syn-box">
+        <div class="syn-box-top"><span>🏠 Быт и душа</span><span style="color:#fbbf24">${soulAsp.score}%</span></div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${soulAsp.score}%"></div></div>
+      </div>
+      <div class="syn-box">
+        <div class="syn-box-top"><span>🧠 Общение и юмор</span><span style="color:#fbbf24">${mindAsp.score}%</span></div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${mindAsp.score}%"></div></div>
+      </div>
+      <div class="syn-box">
+        <div class="syn-box-top"><span>☀️ Цели и характер</span><span style="color:#fbbf24">${egoAsp.score}%</span></div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${egoAsp.score}%"></div></div>
+      </div>
+    </div>
+
+    <div class="planet-item">
+      <div class="planet-head"><span class="planet-name">❤️ Венера (${c1.planets[3].sign.name}) + Марс (${c2.planets[4].sign.name})</span><span class="planet-sign">${loveAsp.type}</span></div>
+      <div class="planet-desc">Отвечает за романтику, физическое влечение и искру. Между вами складывается <b>${loveAsp.desc}</b>. Партнёры естественным образом пробуждают друг в друге интерес и желание заботиться.</div>
+    </div>
+    <div class="planet-item">
+      <div class="planet-head"><span class="planet-name">🏠 Луна (${c1.planets[1].sign.name}) + Луна (${c2.planets[1].sign.name})</span><span class="planet-sign">${soulAsp.type}</span></div>
+      <div class="planet-desc">Показывает, насколько комфортно вам жить под одной крышей, отдыхать и переживать стрессы. Здесь работает <b>${soulAsp.desc}</b> — рядом с этим человеком можно быть собой без масок.</div>
+    </div>
+    <div class="planet-item">
+      <div class="planet-head"><span class="planet-name">☀️ Солнце (${c1.planets[0].sign.name}) + Солнце (${c2.planets[0].sign.name})</span><span class="planet-sign">${egoAsp.type}</span></div>
+      <div class="planet-desc">Определяет общие взгляды на жизнь и распределение ролей. Аспект даёт <b>${egoAsp.desc}</b>: ${me.name} привносит ${c1.planets[0].sign.trait}, а ${partner.name} — ${c2.planets[0].sign.trait}.</div>
+    </div>
+  `;
+    }
+    let cityTimer = null;
+function searchCity(q) {
+  const box = document.getElementById('cityResults');
+  if (!q || q.trim().length < 2) { box.style.display = 'none'; return; }
+  const query = q.trim().toLowerCase();
+  const localMatches = OFFLINE_CITIES.filter(c => c.n.toLowerCase().includes(query));
+  renderCityList(localMatches);
+
+  clearTimeout(cityTimer);
+  cityTimer = setTimeout(() => {
+    fetch('https://openstreetmap.org' + encodeURIComponent(q))
+      .then(r => r.json())
+      .then(arr => {
+        if (!arr || !arr.length) return;
+        const online = arr.map(item => {
+          const lon = parseFloat(item.lon);
+          const parts = item.display_name.split(',');
+          const shortName = parts.slice(0, 3).join(',').trim();
+          return { n: shortName, lat: parseFloat(item.lat), lon, tz: Math.round(lon / 15) };
+        });
+        const merged = [...localMatches];
+        online.forEach(o => { if (!merged.some(m => m.n.toLowerCase() === o.n.toLowerCase())) merged.push(o); });
+        renderCityList(merged);
+      }).catch(() => {});
+  }, 400);
+}
+
+function renderCityList(list) {
+  const box = document.getElementById('cityResults');
+  if (!list.length) { box.style.display = 'none'; return; }
+  box.innerHTML = list.map(c => `<div class="city-opt" onclick="selectCity('${c.n.replace(/'/g, '')}', ${c.lat.toFixed(2)}, ${c.lon.toFixed(2)}, ${c.tz})">📍 ${c.n} <span style="color:#94a3b8;font-size:11px;">(UTC ${c.tz >= 0 ? '+'+c.tz : c.tz})</span></div>`).join('');
+  box.style.display = 'block';
+}
+
+function selectCity(name, lat, lon, tz) {
+  document.getElementById('pCitySearch').value = name;
+  document.getElementById('pLat').value = lat;
+  document.getElementById('pLon').value = lon;
+  document.getElementById('pTz').value = tz;
+  document.getElementById('cityResults').style.display = 'none';
+}
+
+function saveProfile() {
+  const name = document.getElementById('pName').value.trim() || 'Новый профиль';
+  const y = document.getElementById('pYear').value;
+  const m = document.getElementById('pMonth').value;
+  const d = document.getElementById('pDay').value;
+  const hh = document.getElementById('pHour').value;
+  const mm = document.getElementById('pMin').value;
+
+  const date = `${y}-${m}-${d}`;
+  const time = `${hh}:${mm}`;
+  const city = document.getElementById('pCitySearch').value.trim() || 'Выбранные координаты';
+  const lat = parseFloat(document.getElementById('pLat').value) || 55.75;
+  const lon = parseFloat(document.getElementById('pLon').value) || 37.62;
+  const tz = parseFloat(document.getElementById('pTz').value);
+  const validTz = isNaN(tz) ? 3 : tz;
+
+  const newId = Date.now();
+  profiles.push({ id: newId, name, date, time, city, lat, lon, tz: validTz });
+  activeId = newId;
+  localStorage.setItem('natal_profiles', JSON.stringify(profiles));
+  localStorage.setItem('natal_active_id', String(activeId));
+  document.getElementById('pName').value = '';
+  refreshAll();
+  switchTab('chart', document.querySelectorAll('.nav-item')[0]);
+}
+
+function selectProfile(id) {
+  activeId = id;
+  localStorage.setItem('natal_active_id', String(activeId));
+  refreshAll();
+}
+
+function deleteProfile(id, e) {
+  e.stopPropagation();
+  if (profiles.length <= 1) return;
+  profiles = profiles.filter(p => p.id !== id);
+  if (activeId === id) activeId = profiles[0].id;
+  localStorage.setItem('natal_profiles', JSON.stringify(profiles));
+  localStorage.setItem('natal_active_id', String(activeId));
+  refreshAll();
+}
+
+function refreshAll() {
+  const current = profiles.find(p => p.id === activeId) || profiles[0];
+  document.getElementById('activeUserBadge').textContent = '👤 ' + current.name;
+  document.getElementById('chartOwnerTitle').textContent = `${current.name} • ${current.date.split('-').reverse().join('.')}`;
+
+  lastChartData = computeAstrology(current.date, current.time, current.lat, current.lon, current.tz);
+  drawWheel(lastChartData);
+  renderInterpretation();
+  updateTodayForecast(lastChartData);
+
+  const sel = document.getElementById('partnerSelect');
+  const prevVal = sel.value;
+  const others = profiles.filter(p => p.id !== current.id);
+  const partnerPool = others.length ? others : profiles;
+  sel.innerHTML = partnerPool.map(p => `<option value="${p.id}">${p.name} (${p.date.split('-').reverse().join('.')})</option>`).join('');
+  if (prevVal && partnerPool.some(p => String(p.id) === prevVal)) sel.value = prevVal;
+  calcSynastry();
+
+  document.getElementById('profilesList').innerHTML = profiles.map(p => `
+    <div class="profile-card ${p.id === activeId ? 'selected' : ''}" onclick="selectProfile(${p.id})">
+      <div>
+        <div style="font-weight:700;color:#fde68a;">${p.name}</div>
+        <div style="font-size:12px;color:#94a3b8;">${p.date.split('-').reverse().join('.')} • ${p.time} • ${p.city}</div>
+      </div>
+      <div style="display:flex;align-items:center;">
+        <span style="font-size:12px;color:#fbbf24;">${p.id === activeId ? 'Активен ✓' : 'Выбрать'}</span>
+        ${profiles.length > 1 ? `<button class="del-btn" onclick="deleteProfile(${p.id}, event)">✕</button>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  else {
+    const map = { chart: 0, today: 1, synastry: 2, profiles: 3 };
+    document.querySelectorAll('.nav-item')[map[tab]].classList.add('active');
+  }
+}
+
+function saveChartImage() {
+  const src = document.getElementById('natalCanvas');
+  const current = profiles.find(p => p.id === activeId) || profiles[0];
+  const out = document.createElement('canvas');
+  out.width = 680; out.height = 760;
+  const ctx = out.getContext('2d');
+  ctx.fillStyle = '#070b24';
+  ctx.fillRect(0, 0, 680, 760);
+  ctx.fillStyle = '#fbbf24';
+  ctx.font = 'bold 26px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`НаталПро • ${current.name}`, 340, 48);
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = '18px sans-serif';
+  ctx.fillText(`${current.date.split('-').reverse().join('.')} ${current.time} • ${current.city}`, 340, 82);
+  ctx.drawImage(src, 40, 110, 600, 600);
+  const dataUrl = out.toDataURL('image/png');
+
+  const now = Date.now();
+  if (window.Android && typeof window.Android.showInterstitial === 'function' && (now - lastAdTime > 60000)) {
+    lastAdTime = now;
+    window.Android.showInterstitial();
+    setTimeout(() => downloadUrl(dataUrl), 600);
+  } else {
+    downloadUrl(dataUrl);
+  }
+}
+
+function downloadUrl(url) {
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'natal_chart_' + Date.now() + '.png';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  initDateSelectors();
+  refreshAll();
+});
+</script>
 </body>
 </html>
