@@ -280,6 +280,8 @@
         <div style="font-size:12px;color:#fde68a;margin-top:4px;" id="synastryTag">Гармоничный союз</div>
       </div>
       <div id="synastryContent"></div>
+      <button class="glass-btn" style="margin-top:14px;" onclick="saveSynastryPng()">⬇️ Сохранить результат PNG</button>
+      
     </div>
   </div>
     <div class="screen" id="screen-wiki">
@@ -1912,6 +1914,150 @@ document.addEventListener('visibilitychange', function() {
     syncOnlineTime();
   }
 });
+         function saveSynastryPng() {
+    if (window.Android && typeof window.Android.showInterstitial === 'function') {
+        window.Android.showInterstitial();
+    }
+
+    const pairText = (document.getElementById('synPairLabel')?.textContent || 'Совместимость').trim();
+    const scoreText = (document.getElementById('synastryScore')?.textContent || '').trim();
+    const contentEl = document.getElementById('synastryContent');
+
+    const c = document.createElement('canvas');
+    c.width = 1080;
+    c.height = 1440;
+    const ctx = c.getContext('2d');
+
+    const bg = ctx.createLinearGradient(0, 0, 1080, 1440);
+    bg.addColorStop(0, '#070b1e');
+    bg.addColorStop(0.5, '#111936');
+    bg.addColorStop(1, '#050814');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1080, 1440);
+
+    for (let i = 0; i < 120; i++) {
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(253,230,138,0.45)' : 'rgba(255,255,255,0.28)';
+        ctx.beginPath();
+        ctx.arc((i * 197) % 1080, (i * 313) % 1440, (i % 3) + 1, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(48, 48, 984, 1344, 42);
+    ctx.stroke();
+
+    ctx.fillStyle = '#fde68a';
+    ctx.font = 'bold 38px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('✦ НаталПро • Синастрия ✦', 540, 130);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 54px sans-serif';
+    ctx.fillText(pairText, 540, 225);
+
+    const ringGrad = ctx.createLinearGradient(340, 280, 740, 560);
+    ringGrad.addColorStop(0, '#fbbf24');
+    ringGrad.addColorStop(0.5, '#f472b6');
+    ringGrad.addColorStop(1, '#818cf8');
+
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.beginPath();
+    ctx.arc(540, 420, 145, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = ringGrad;
+    ctx.lineWidth = 12;
+    ctx.beginPath();
+    ctx.arc(540, 420, 145, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#fde047';
+    ctx.font = 'bold 86px sans-serif';
+    ctx.fillText(scoreText || '★', 540, 438);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '26px sans-serif';
+    ctx.fillText('Общая гармония союза', 540, 485);
+
+    let y = 635;
+    const boxes = contentEl ? contentEl.querySelectorAll('.syn-box') : [];
+    if (boxes.length > 0) {
+        boxes.forEach((box) => {
+            const spans = box.querySelectorAll('span');
+            const label = spans[0]?.textContent?.trim() || '';
+            const valStr = spans[1]?.textContent?.trim() || '0%';
+            const pct = Math.max(0, Math.min(100, parseInt(valStr) || 0));
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 30px sans-serif';
+            ctx.fillText(label, 110, y);
+
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#fde68a';
+            ctx.fillText(valStr, 970, y);
+
+            ctx.fillStyle = 'rgba(255,255,255,0.12)';
+            ctx.beginPath();
+            ctx.roundRect(110, y + 16, 860, 18, 9);
+            ctx.fill();
+
+            const barGrad = ctx.createLinearGradient(110, 0, 970, 0);
+            barGrad.addColorStop(0, '#f472b6');
+            barGrad.addColorStop(1, '#fbbf24');
+            ctx.fillStyle = barGrad;
+            ctx.beginPath();
+            ctx.roundRect(110, y + 16, Math.max(24, (860 * pct) / 100), 18, 9);
+            ctx.fill();
+
+            y += 95;
+        });
+    }
+
+    const verdictEl = contentEl ? contentEl.querySelector('.summary-verdict') : null;
+    if (verdictEl) {
+        const rawText = verdictEl.textContent.replace(/\s+/g, ' ').trim();
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '27px sans-serif';
+
+        const words = rawText.split(' ');
+        let line = '';
+        let lineY = Math.max(y + 35, 1080);
+        let linesCount = 0;
+
+        for (let w of words) {
+            const testLine = line + w + ' ';
+            if (ctx.measureText(testLine).width > 860 && line !== '') {
+                ctx.fillText(line.trim(), 540, lineY);
+                line = w + ' ';
+                lineY += 40;
+                linesCount++;
+                if (linesCount >= 4) break;
+            } else {
+                line = testLine;
+            }
+        }
+        if (linesCount < 4 && line.trim()) {
+            ctx.fillText(line.trim(), 540, lineY);
+        }
+    }
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(203, 213, 225, 0.65)';
+    ctx.font = '24px sans-serif';
+    ctx.fillText('Рассчитано в приложении НаталПро', 540, 1345);
+
+    const a = document.createElement('a');
+    a.href = c.toDataURL('image/png');
+    a.download = 'sovmestimost_' + Date.now() + '.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+}
+
 </script>
 
 </body>
