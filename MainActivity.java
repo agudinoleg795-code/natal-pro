@@ -1,11 +1,16 @@
 package ru.agudin.natalpro;
 
+import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.util.Base64;
+import android.view.Window;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.widget.Toast;
+import androidx.core.view.WindowCompat;
 import com.getcapacitor.BridgeActivity;
 import com.yandex.mobile.ads.common.*;
 import com.yandex.mobile.ads.interstitial.*;
@@ -19,6 +24,17 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        Window window = getWindow();
+        WindowCompat.setDecorFitsSystemWindows(window, false);
+        window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        window.setStatusBarColor(Color.TRANSPARENT);
+        window.setNavigationBarColor(Color.TRANSPARENT);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.setNavigationBarContrastEnforced(false);
+        }
+
         YandexAds.initialize(this, () -> {});
         mLoader = new InterstitialAdLoader(this);
         loadAd();
@@ -65,5 +81,4 @@ public class MainActivity extends BridgeActivity {
             runOnUiThread(() -> { if (mAd != null) mAd.show(MainActivity.this); else loadAd(); });
         }
     }
-                               }
-              
+}
