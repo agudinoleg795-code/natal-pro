@@ -348,11 +348,13 @@
     <div class="row-2-eq">
       <div class="input-group">
         <label>Страна проживания</label>
-        <input type="text" id="curCountry" class="field" placeholder="Россия">
+        <input type="text" id="curCountry" class="field" placeholder="Россия" oninput="triggerSearch('cur')">
+        
       </div>
       <div class="input-group">
         <label>Город проживания</label>
-        <input type="text" id="curCity" class="field" placeholder="Воронеж">
+        <input type="text" id="curCity" class="field" placeholder="Воронеж" oninput="triggerSearch('cur')">
+        
       </div>
     </div>
     <div class="city-results" id="curCityResults" style="margin-top:-6px;margin-bottom:8px;"></div>
@@ -2105,15 +2107,14 @@ saveChartImage = function() {
 
 function offlineAutoPickCurCity(force) {
     const cityEl = document.getElementById('curCity');
-    const countryEl = document.getElementById('curCountry');
     const latEl = document.getElementById('curLat');
     const lonEl = document.getElementById('curLon');
     const birthLatEl = document.getElementById('myLat');
     const birthLonEl = document.getElementById('myLon');
     const resBox = document.getElementById('curCityResults');
 
-    if (!cityEl || !resBox || typeof handleCitySearch !== 'function') return;
-    const cityVal = cityEl.value.trim().toLowerCase();
+    if (!cityEl || typeof triggerSearch !== 'function') return;
+    const cityVal = cityEl.value.trim();
     if (cityVal.length < 2) return;
 
     const sameAsBirth = birthLatEl && birthLonEl && latEl && lonEl &&
@@ -2122,59 +2123,26 @@ function offlineAutoPickCurCity(force) {
 
     if (!force && !sameAsBirth) return;
 
-    handleCitySearch('cur');
+    triggerSearch('cur');
+    if (resBox) resBox.style.display = 'none';
 
-    const items = Array.from(resBox.children);
-    if (items.length > 0) {
-        const countryVal = (countryEl ? countryEl.value : '').trim().toLowerCase();
-        const exact = items.find(el => {
-            const t = el.textContent.toLowerCase();
-            return t.includes(cityVal) && (!countryVal || t.includes(countryVal));
-        }) || items.find(el => el.textContent.toLowerCase().includes(cityVal));
-
-        if (exact) {
-            exact.click();
-            resBox.style.display = 'none';
-            if (typeof saveMyProfile === 'function' && !force) {
-                saveMyProfile();
-            }
-        }
+    if (!force && typeof myProfile === 'object' && myProfile && latEl && lonEl) {
+        const tzEl = document.getElementById('curTz');
+        myProfile.curLat = parseFloat(latEl.value);
+        myProfile.curLon = parseFloat(lonEl.value);
+        if (tzEl) myProfile.curTz = parseFloat(tzEl.value);
+        localStorage.setItem('natal_me_v4', JSON.stringify(myProfile));
     }
 }
 
-window.addEventListener('DOMContentLoaded', function() {
-    const curCityEl = document.getElementById('curCity');
-    if (curCityEl) {
-        curCityEl.addEventListener('blur', function() {
-            setTimeout(() => offlineAutoPickCurCity(true), 150);
-        });
-    }
-    setTimeout(() => offlineAutoPickCurCity(false), 600);
-});
 function offlineAutoPickPartnerCity() {
     const cityEl = document.getElementById('spCity');
-    const countryEl = document.getElementById('spCountry');
     const resBox = document.getElementById('spCityResults');
+    if (!cityEl || typeof triggerSearch !== 'function') return;
+    if (cityEl.value.trim().length < 2) return;
 
-    if (!cityEl || !resBox || typeof handleCitySearch !== 'function') return;
-    const cityVal = cityEl.value.trim().toLowerCase();
-    if (cityVal.length < 2) return;
-
-    handleCitySearch('sp');
-
-    const items = Array.from(resBox.children);
-    if (items.length > 0) {
-        const countryVal = (countryEl ? countryEl.value : '').trim().toLowerCase();
-        const exact = items.find(el => {
-            const t = el.textContent.toLowerCase();
-            return t.includes(cityVal) && (!countryVal || t.includes(countryVal));
-        }) || items.find(el => el.textContent.toLowerCase().includes(cityVal));
-
-        if (exact) {
-            exact.click();
-            resBox.style.display = 'none';
-        }
-    }
+    triggerSearch('sp');
+    if (resBox) resBox.style.display = 'none';
 }
 
 if (typeof addAndCalcPartner === 'function') {
@@ -2185,14 +2153,7 @@ if (typeof addAndCalcPartner === 'function') {
     };
 }
 
-window.addEventListener('DOMContentLoaded', function() {
-    const spCityEl = document.getElementById('spCity');
-    if (spCityEl) {
-        spCityEl.addEventListener('blur', function() {
-            setTimeout(offlineAutoPickPartnerCity, 150);
-        });
-    }
-});
+setTimeout(() => offlineAutoPickCurCity(false), 300);
 
 </script>
   
