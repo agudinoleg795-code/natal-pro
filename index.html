@@ -2057,9 +2057,103 @@ document.addEventListener('visibilitychange', function() {
     a.click();
     a.remove();
 }
+const origSaveChartImage = saveChartImage;
+saveChartImage = function() {
+    const src = document.getElementById('natalCanvas');
+    if (!src || !myProfile) return origSaveChartImage();
+
+    const curLocParts = [myProfile.curCountry, myProfile.curCity].filter(Boolean);
+    const birthLocParts = [myProfile.country, myProfile.city].filter(Boolean);
+    const curLocText = curLocParts.join(', ');
+    const birthLocText = birthLocParts.join(', ');
+    const hasDiffLocation = curLocText && curLocText.toLowerCase() !== birthLocText.toLowerCase();
+
+    const out = document.createElement('canvas');
+    out.width = 680;
+    out.height = hasDiffLocation ? 790 : 760;
+    const ctx = out.getContext('2d');
+
+    ctx.fillStyle = '#050814';
+    ctx.fillRect(0, 0, out.width, out.height);
+
+    ctx.fillStyle = '#fde047';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('НаталПро • ' + (myProfile.name || ''), 340, 44);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '17px sans-serif';
+    const dateStr = (myProfile.date || '').split('-').reverse().join('.');
+    const line1 = dateStr + ' ' + (myProfile.time || '') + (birthLocText ? ' • Рождение: ' + birthLocText : '');
+    ctx.fillText(line1, 340, 76);
+
+    if (hasDiffLocation) {
+        ctx.fillStyle = '#fde68a';
+        ctx.font = '16px sans-serif';
+        ctx.fillText('📍 Проживание: ' + curLocText, 340, 104);
+    }
+
+    ctx.drawImage(src, 40, hasDiffLocation ? 130 : 110, 600, 600);
+
+    const a = document.createElement('a');
+    a.href = out.toDataURL('image/png');
+    a.download = 'natal_chart_' + Date.now() + '.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+};
+
+function offlineAutoPickCurCity(force) {
+    const cityEl = document.getElementById('curCity');
+    const countryEl = document.getElementById('curCountry');
+    const latEl = document.getElementById('curLat');
+    const lonEl = document.getElementById('curLon');
+    const birthLatEl = document.getElementById('myLat');
+    const birthLonEl = document.getElementById('myLon');
+    const resBox = document.getElementById('curCityResults');
+
+    if (!cityEl || !resBox || typeof handleCitySearch !== 'function') return;
+    const cityVal = cityEl.value.trim().toLowerCase();
+    if (cityVal.length < 2) return;
+
+    const sameAsBirth = birthLatEl && birthLonEl && latEl && lonEl &&
+        Math.abs(parseFloat(latEl.value) - parseFloat(birthLatEl.value)) < 0.01 &&
+        Math.abs(parseFloat(lonEl.value) - parseFloat(birthLonEl.value)) < 0.01;
+
+    if (!force && !sameAsBirth) return;
+
+    handleCitySearch('cur');
+
+    const items = Array.from(resBox.children);
+    if (items.length > 0) {
+        const countryVal = (countryEl ? countryEl.value : '').trim().toLowerCase();
+        const exact = items.find(el => {
+            const t = el.textContent.toLowerCase();
+            return t.includes(cityVal) && (!countryVal || t.includes(countryVal));
+        }) || items.find(el => el.textContent.toLowerCase().includes(cityVal));
+
+        if (exact) {
+            exact.click();
+            resBox.style.display = 'none';
+            if (typeof saveMyProfile === 'function' && !force) {
+                saveMyProfile();
+            }
+        }
+    }
+}
+
+window.addEventListener('DOMContentLoaded', function() {
+    const curCityEl = document.getElementById('curCity');
+    if (curCityEl) {
+        curCityEl.addEventListener('blur', function() {
+            setTimeout(() => offlineAutoPickCurCity(true), 150);
+        });
+    }
+    setTimeout(() => offlineAutoPickCurCity(false), 600);
+});
 
 </script>
-
+  
 </body>
 </html>
 
