@@ -1637,7 +1637,47 @@ const MED_SIGNS = {
   return { isMoved, cCity, relChart };
 }
 
-function calcRealAspects(planets) {
+
+
+  const HOUSE_SPHERES = {
+  1: 'личная инициатива, внешность, характер и самореализация',
+  2: 'личные деньги, заработок, накопления и самооценка',
+  3: 'общение, переговоры, обучение, документы, поездки и близкое окружение',
+  4: 'дом, семья, недвижимость, корни и внутренний тыл',
+  5: 'любовь, творчество, дети, хобби, азарт и личные проекты',
+  6: 'работа, ежедневные задачи, здоровье, режим и подчинение',
+  7: 'партнёрство, брак, клиенты, договоры и открытые конкуренты',
+  8: 'большие чужие деньги, кредиты, инвестиции, кризисы и трансформации',
+  9: 'дальние поездки, переезд, высшее образование, экспертность и мировоззрение',
+  10: 'карьера, высокий статус, главные цели, руководство и репутация',
+  11: 'друзья, команды, соцсети, интернет-проекты и планы на будущее',
+  12: 'тайные дела, уединение, психология, интуиция и работа в закрытом формате'
+};
+
+const PLANET_ROLES = {
+  'Солнце': 'личность, воля, самооценка и жизненный стержень',
+  'Луна': 'эмоции, привычки, комфорт, семья и реакция на стресс',
+  'Меркурий': 'мышление, речь, сделки, связи и работа с информацией',
+  'Венера': 'деньги, вкус, симпатии, отношения и умение договариваться',
+  'Марс': 'действие, напор, спорт, конкуренция и смелость',
+  'Юпитер': 'масштаб, удача, авторитет, финансы и расширение влияния',
+  'Сатурн': 'дисциплина, система, ответственность, ограничения и карьера',
+  'Уран': 'свобода, резкие перемены, инсайты и нестандартные ходы',
+  'Нептун': 'интуиция, творчество, иллюзии и тонкое чутьё',
+  'Плутон': 'власть, сверхволя, кризисы и управление большими ресурсами'
+};
+
+function getSignNameByDeg(deg) {
+  const idx = Math.floor((((deg || 0) % 360) + 360) % 360 / 30);
+  return SIGNS[idx] ? SIGNS[idx].name : 'Овен';
+}
+
+function getHouseNumByDeg(deg, ascDeg) {
+  const diff = (((deg || 0) - (ascDeg || 0)) % 360 + 360) % 360;
+  return Math.floor(diff / 30) + 1;
+}
+
+function calcRealAspects(planets, ascDeg) {
   const list = [];
   if (!planets || !planets.length) return list;
   const defs = [
@@ -1661,6 +1701,10 @@ function calcRealAspects(planets) {
           list.push({
             p1: p1.name,
             p2: p2.name,
+            s1: getSignNameByDeg(d1),
+            s2: getSignNameByDeg(d2),
+            h1: getHouseNumByDeg(d1, ascDeg),
+            h2: getHouseNumByDeg(d2, ascDeg),
             type: defs[k].name,
             orb: orb.toFixed(1)
           });
@@ -1672,18 +1716,16 @@ function calcRealAspects(planets) {
   return list;
 }
 
-function getSignNameByDeg(deg) {
-  const idx = Math.floor((((deg || 0) % 360) + 360) % 360 / 30);
-  return SIGNS[idx] ? SIGNS[idx].name : 'Овен';
-}
-
 function buildAspectsProHTML(data) {
   if (!data || !data.planets) return '<div class="interp-box">Нет данных для расчёта.</div>';
-  const aspects = calcRealAspects(data.planets);
+  const rel = getRelocationData();
+  const activeChart = (rel && rel.isMoved && rel.relChart && rel.relChart.asc) ? rel.relChart : data;
+  const ascDeg = (activeChart.asc && activeChart.asc.fullDeg !== undefined) ? activeChart.asc.fullDeg : 0;
+
+  const aspects = calcRealAspects(data.planets, ascDeg);
   const tense = aspects.filter(a => a.type === 'Квадрат' || a.type === 'Оппозиция');
   const good = aspects.filter(a => a.type === 'Трин' || a.type === 'Секстиль');
   const conj = aspects.filter(a => a.type === 'Соединение');
-  const rel = getRelocationData();
 
   let html = '';
   if (rel && rel.isMoved && rel.relChart && data.asc && rel.relChart.asc) {
@@ -1697,45 +1739,59 @@ function buildAspectsProHTML(data) {
       <div class="interp-title" style="color:#38bdf8;">🌍 Карта релокации: ${myProfile.city} → ${rel.cCity}</div>
       <div class="interp-text">• <b>Асцендент (подача и энергия):</b> сменился с <b>${oldAsc}</b> на <b>${newAsc}</b>.<br>
       • <b>Середина неба MC (карьера и статус):</b> перешла из <b>${oldMc}</b> в <b>${newMc}</b>.<br>
-      • <b>Совет по переезду:</b> положения планет в знаках остались от места рождения, но в <b>${rel.cCity}</b> сместилась сетка домов — усилились те сферы, куда перешли Солнце, Юпитер и Венера.</div>
+      • <b>Учёт локации:</b> дома в аспектах ниже рассчитаны уже под <b>${rel.cCity}</b>.</div>
     </div>`;
   }
 
   html += `<div class="interp-box" style="border-color:rgba(248,113,113,0.45);background:rgba(127,29,29,0.2);">
-    <div class="interp-title" style="color:#fca5a5;">⚠️ Напряжённые аспекты (На что обратить внимание: ${tense.length})</div>`;
+    <div class="interp-title" style="color:#fca5a5;">⚠️ Напряжённые аспекты (Где риск и куда бить: ${tense.length})</div>`;
   if (!tense.length) {
-    html += `<div class="interp-text">В вашей карте нет жёстких квадратов и оппозиций — энергия течёт ровно, но важно не расслабляться и самому ставить себе амбициозные цели.</div>`;
+    html += `<div class="interp-text">В вашей карте нет жёстких квадратов и оппозиций — энергия течёт ровно, но важно самому ставить себе амбициозные цели.</div>`;
   } else {
     tense.forEach(a => {
-      const tip = a.type === 'Оппозиция'
-        ? 'Конфликт двух крайностей (тянет в разные стороны). Решение — не выбирать что-то одно, а искать баланс и компромисс.'
-        : 'Внутреннее напряжение и резкие вспышки (90°). Это главный двигатель роста: направляйте эту энергию в работу, спорт и конкретные действия, иначе она уйдёт в конфликты.';
-      html += `<div class="interp-text" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);">
-        <b>${a.p1} — ${a.p2} (${a.type}, орб ${a.orb}°):</b><br>${tip}
+      const r1 = PLANET_ROLES[a.p1] || a.p1;
+      const r2 = PLANET_ROLES[a.p2] || a.p2;
+      const sp1 = HOUSE_SPHERES[a.h1] || '';
+      const sp2 = HOUSE_SPHERES[a.h2] || '';
+      const mode = a.type === 'Оппозиция'
+        ? 'Оппозиция (180°) — перетягивание каната между двумя сферами. Нельзя бросать одну ради другой, нужно соединить их в единую стратегию.'
+        : 'Квадрат (90°) — резкий выброс энергии и трение. Если не загрузить эти сферы работой и конкретными задачами, напряжение выльется в срывы и конфликты.';
+      html += `<div class="interp-text" style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.1);">
+        <b style="color:#fecaca;">🔸 ${a.p1} (${a.s1}, ${a.h1}-й дом) — ${a.p2} (${a.s2}, ${a.h2}-й дом) [${a.type}, ${a.orb}°]</b><br>
+        <b>Суть конфликта:</b> ${r1} сталкивается с темой: ${r2}.<br>
+        <b>Сферы жизни:</b> <u>${a.h1}-й дом</u> (${sp1}) ⇄ <u>${a.h2}-й дом</u> (${sp2}).<br>
+        <b>Что делать:</b> ${mode}
       </div>`;
     });
   }
   html += `</div>`;
 
   html += `<div class="interp-box" style="border-color:rgba(74,222,128,0.45);background:rgba(20,83,45,0.2);">
-    <div class="interp-title" style="color:#86efac;">✅ Положительные аспекты (Таланты и везение: ${good.length + conj.length})</div>`;
+    <div class="interp-title" style="color:#86efac;">✅ Положительные аспекты (Где проявлять инициативу: ${good.length + conj.length})</div>`;
   if (!good.length && !conj.length) {
     html += `<div class="interp-text">Ваши успехи достигаются через личную волю и дисциплину, а не на чистом везении.</div>`;
   } else {
     [...conj, ...good].forEach(a => {
-      const desc = a.type === 'Соединение'
-        ? 'Слияние сил двух планет — мощный фокус и концентрация качеств в одной точке.'
+      const r1 = PLANET_ROLES[a.p1] || a.p1;
+      const r2 = PLANET_ROLES[a.p2] || a.p2;
+      const sp1 = HOUSE_SPHERES[a.h1] || '';
+      const sp2 = HOUSE_SPHERES[a.h2] || '';
+      const action = a.type === 'Соединение'
+        ? `Мощный узел силы в ${a.h1}-м доме: объединяйте качества знаков <b>${a.s1}</b> и <b>${a.s2}</b> для прорыва в теме «${sp1}».`
         : (a.type === 'Трин'
-          ? 'Врождённый талант и поток удачи (120°) — здесь всё получается естественно, важно не лениться и монетизировать этот дар.'
-          : 'Гармоничный шанс (60°) — даёт отличные возможности, если вы сами проявляете инициативу.');
-      html += `<div class="interp-text" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);">
-        <b>${a.p1} — ${a.p2} (${a.type}, орб ${a.orb}°):</b> ${desc}
+          ? `Естественный поток удачи (120°): связывайте <b>${sp1}</b> (${a.h1} дом, ${a.s1}) и <b>${sp2}</b> (${a.h2} дом, ${a.s2}) — здесь деньги и результат приходят легче всего.`
+          : `Точка роста (60°): проявляйте активную инициативу на стыке <b>${a.h1}-го дома</b> (${sp1}) и <b>${a.h2}-го дома</b> (${sp2}), используя качества знаков <b>${a.s1}</b> и <b>${a.s2}</b>.`);
+      html += `<div class="interp-text" style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.1);">
+        <b style="color:#bbf7d0;">🔹 ${a.p1} (${a.s1}, ${a.h1}-й дом) — ${a.p2} (${a.s2}, ${a.h2}-й дом) [${a.type}, ${a.orb}°]</b><br>
+        <b>Ресурс связки:</b> ${r1} усиливает тему: ${r2}.<br>
+        <b>Куда направлять инициативу:</b> ${action}
       </div>`;
     });
   }
   html += `</div>`;
   return html;
 }
+
 
 function buildHealthAstroHTML(data) {
   if (!data || !data.planets || !data.asc) return '<div class="interp-box">Нет данных для расчёта.</div>';
@@ -1744,7 +1800,8 @@ function buildHealthAstroHTML(data) {
   const h6Sign = getSignNameByDeg(ascDeg + 150);
   const h12Sign = getSignNameByDeg(ascDeg + 330);
 
-  const aspects = calcRealAspects(data.planets);
+  const aspects = calcRealAspects(data.planets, ascDeg);
+  
   const tense = aspects.filter(a => a.type === 'Квадрат' || a.type === 'Оппозиция');
   const stressedSet = new Set();
   tense.forEach(a => { stressedSet.add(a.p1); stressedSet.add(a.p2); });
