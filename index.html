@@ -1869,11 +1869,43 @@ window.addEventListener('DOMContentLoaded', function() {
     curCityEl.addEventListener('input', () => handleCitySearch('cur'));
   }
 
-  refreshAll();
+    refreshAll();
+  initTopClockBar();
   syncOnlineTime();
   setInterval(updateLiveClockAndDay, 1000);
   setInterval(syncOnlineTime, 300000);
 });
+
+const WEEK_DAYS = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+
+function initTopClockBar() {
+  if (document.getElementById('topLiveClockBar')) return;
+  const header = document.querySelector('.top-bar') || document.querySelector('header') || document.body.firstElementChild;
+  if (!header) return;
+  const bar = document.createElement('div');
+  bar.id = 'topLiveClockBar';
+  bar.style.cssText = 'width:100%;max-width:470px;margin:0 auto 10px;padding:7px 14px;border-radius:14px;background:rgba(15,23,42,0.75);border:1px solid rgba(251,191,36,0.25);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#e2e8f0;backdrop-filter:blur(10px);';
+  bar.innerHTML = '<span id="topDayText" style="color:#fbbf24;font-weight:600;">Загрузка...</span><span id="topClockText" style="font-variant-numeric:tabular-nums;font-weight:700;color:#38bdf8;">--:--:--</span>';
+  header.parentNode.insertBefore(bar, header);
+}
+
+const origUpdateLiveClock = updateLiveClockAndDay;
+updateLiveClockAndDay = function() {
+  origUpdateLiveClock();
+  const now = getActualNow();
+  const dd = String(now.getDate()).padStart(2, '0');
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const yyyy = now.getFullYear();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const min = String(now.getMinutes()).padStart(2, '0');
+  const ss = String(now.getSeconds()).padStart(2, '0');
+  const dayName = WEEK_DAYS[now.getDay()];
+
+  const dayEl = document.getElementById('topDayText');
+  const clockEl = document.getElementById('topClockText');
+  if (dayEl) dayEl.textContent = dayName + ', ' + dd + '.' + mm + '.' + yyyy;
+  if (clockEl) clockEl.textContent = hh + ':' + min + ':' + ss;
+};
 
 document.addEventListener('visibilitychange', function() {
   if (!document.hidden) {
@@ -1881,6 +1913,7 @@ document.addEventListener('visibilitychange', function() {
   }
 });
 </script>
+
 </body>
 </html>
 
