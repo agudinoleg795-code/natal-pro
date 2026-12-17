@@ -2151,6 +2151,48 @@ window.addEventListener('DOMContentLoaded', function() {
     }
     setTimeout(() => offlineAutoPickCurCity(false), 600);
 });
+function offlineAutoPickPartnerCity() {
+    const cityEl = document.getElementById('spCity');
+    const countryEl = document.getElementById('spCountry');
+    const resBox = document.getElementById('spCityResults');
+
+    if (!cityEl || !resBox || typeof handleCitySearch !== 'function') return;
+    const cityVal = cityEl.value.trim().toLowerCase();
+    if (cityVal.length < 2) return;
+
+    handleCitySearch('sp');
+
+    const items = Array.from(resBox.children);
+    if (items.length > 0) {
+        const countryVal = (countryEl ? countryEl.value : '').trim().toLowerCase();
+        const exact = items.find(el => {
+            const t = el.textContent.toLowerCase();
+            return t.includes(cityVal) && (!countryVal || t.includes(countryVal));
+        }) || items.find(el => el.textContent.toLowerCase().includes(cityVal));
+
+        if (exact) {
+            exact.click();
+            resBox.style.display = 'none';
+        }
+    }
+}
+
+if (typeof addAndCalcPartner === 'function') {
+    const origAddAndCalcPartner = addAndCalcPartner;
+    addAndCalcPartner = function() {
+        offlineAutoPickPartnerCity();
+        return origAddAndCalcPartner.apply(this, arguments);
+    };
+}
+
+window.addEventListener('DOMContentLoaded', function() {
+    const spCityEl = document.getElementById('spCity');
+    if (spCityEl) {
+        spCityEl.addEventListener('blur', function() {
+            setTimeout(offlineAutoPickPartnerCity, 150);
+        });
+    }
+});
 
 </script>
   
