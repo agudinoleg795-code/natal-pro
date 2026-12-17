@@ -2061,6 +2061,10 @@ document.addEventListener('visibilitychange', function() {
 }
 const origSaveChartImage = saveChartImage;
 saveChartImage = function() {
+      if (window.Android && typeof window.Android.showInterstitial === 'function') {
+        window.Android.showInterstitial();
+      }
+  
     const src = document.getElementById('natalCanvas');
     if (!src || !myProfile) return origSaveChartImage();
 
